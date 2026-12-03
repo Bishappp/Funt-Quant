@@ -2,62 +2,62 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Космические Фанты — Игра для компании</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Космические Фанты</title>
   <style>
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
+      margin: 0;
+      padding: 16px;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px;
-      background: radial-gradient(ellipse at top, #1c0f38 0%, #090414 70%, #05020a 100%);
+      background: radial-gradient(ellipse at top, #1b0e36 0%, #080312 65%, #030108 100%);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #ffffff;
-      position: relative;
       overflow-x: hidden;
     }
 
     .sf-stars {
       position: fixed;
       inset: 0;
-      background-image: 
-        radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 80px 120px, #00f3ff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 160px 70px, #ff00e5, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 250px 190px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 340px 50px, #00f3ff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 420px 160px, #ffffff, rgba(0,0,0,0));
-      background-size: 450px 250px;
-      opacity: 0.55;
+      background-image:
+        radial-gradient(1.5px 1.5px at 25px 35px, #ffffff, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 90px 140px, #00f3ff, rgba(0, 0, 0, 0)),
+        radial-gradient(1.5px 1.5px at 180px 80px, #f042ff, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 270px 210px, #ffffff, rgba(0, 0, 0, 0)),
+        radial-gradient(1.5px 1.5px at 360px 60px, #00f3ff, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 440px 180px, #ffffff, rgba(0, 0, 0, 0));
+      background-size: 480px 260px;
+      opacity: 0.6;
       pointer-events: none;
-      animation: sfTwinkle 8s infinite alternate;
+      animation: sfTwinkle 7s infinite alternate;
       z-index: 0;
     }
 
     @keyframes sfTwinkle {
       0% { opacity: 0.35; }
-      100% { opacity: 0.75; }
+      100% { opacity: 0.8; }
     }
 
-    #space-fanty-app {
+    .sf-app {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 620px;
-      background: rgba(14, 8, 32, 0.85);
-      backdrop-filter: blur(10px);
-      padding: 42px 22px;
+      max-width: 560px;
+      background: rgba(16, 9, 38, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-radius: 24px;
-      box-shadow: 0 0 45px rgba(138, 43, 226, 0.4), inset 0 0 25px rgba(0, 243, 255, 0.15);
-      border: 1.5px solid rgba(0, 243, 255, 0.4);
+      padding: 36px 22px;
       text-align: center;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 45px rgba(138, 43, 226, 0.35), inset 0 0 25px rgba(0, 243, 255, 0.12);
     }
 
     .sf-badge {
@@ -66,17 +66,17 @@
       font-weight: 700;
       letter-spacing: 2.5px;
       color: #00f3ff;
-      border: 1px solid rgba(0, 243, 255, 0.55);
+      border: 1px solid rgba(0, 243, 255, 0.5);
       padding: 6px 16px;
       border-radius: 50px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-shadow: 0 0 8px rgba(0, 243, 255, 0.8);
       box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
     }
 
     .sf-title {
-      margin: 0 0 26px;
-      font-size: 28px;
+      margin: 0 0 24px;
+      font-size: 26px;
       font-weight: 800;
       background: linear-gradient(90deg, #ffffff 0%, #00f3ff 50%, #f042ff 100%);
       -webkit-background-clip: text;
@@ -88,21 +88,21 @@
       display: flex;
       gap: 12px;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .sf-input {
-      width: 125px;
+      width: 124px;
       height: 58px;
-      background: rgba(15, 10, 35, 0.9);
+      background: rgba(10, 6, 26, 0.9);
       border: 2px solid #00f3ff;
-      border-radius: 14px;
+      border-radius: 16px;
       color: #ffffff;
-      font-size: 25px;
+      font-size: 26px;
       font-weight: 800;
       text-align: center;
       outline: none;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.3);
       transition: all 0.25s ease;
       -moz-appearance: textfield;
     }
@@ -115,16 +115,16 @@
 
     .sf-input:focus {
       border-color: #f042ff;
-      box-shadow: 0 0 22px rgba(240, 66, 255, 0.65);
+      box-shadow: 0 0 24px rgba(240, 66, 255, 0.65);
     }
 
     .sf-btn {
       cursor: pointer;
       border: none;
-      border-radius: 14px;
+      border-radius: 16px;
       font-weight: 700;
       font-family: inherit;
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
     }
 
     .sf-btn:active {
@@ -133,11 +133,11 @@
 
     .sf-btn-primary {
       height: 58px;
-      padding: 0 30px;
+      padding: 0 28px;
       font-size: 16px;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #090414;
+      color: #080312;
       background: linear-gradient(135deg, #00f3ff 0%, #00b8ff 100%);
       box-shadow: 0 0 22px rgba(0, 243, 255, 0.55);
     }
@@ -149,41 +149,32 @@
 
     .sf-sub-controls {
       display: flex;
-      gap: 10px;
       justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
-    .sf-btn-secondary,
-    .sf-btn-voice {
+    .sf-btn-secondary {
       background: rgba(255, 255, 255, 0.07);
-      color: #e0d7ff;
+      color: #e6deff;
       border: 1px solid rgba(240, 66, 255, 0.45);
-      padding: 10px 18px;
-      font-size: 13px;
-      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 12px;
     }
 
-    .sf-btn-secondary:hover,
-    .sf-btn-voice:hover {
-      background: rgba(240, 66, 255, 0.2);
+    .sf-btn-secondary:hover {
+      background: rgba(240, 66, 255, 0.22);
       border-color: #f042ff;
-    }
-
-    .sf-btn-voice.active {
-      border-color: #00f3ff;
-      color: #00f3ff;
-      box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+      box-shadow: 0 0 15px rgba(240, 66, 255, 0.35);
     }
 
     .sf-card {
-      background: rgba(22, 13, 52, 0.92);
+      background: rgba(22, 13, 50, 0.92);
       border: 1.5px solid #f042ff;
-      border-radius: 18px;
-      padding: 24px 22px;
+      border-radius: 20px;
+      padding: 24px 20px;
       text-align: left;
-      box-shadow: 0 0 30px rgba(240, 66, 255, 0.35), inset 0 0 18px rgba(0, 243, 255, 0.12);
+      box-shadow: 0 0 32px rgba(240, 66, 255, 0.35), inset 0 0 18px rgba(0, 243, 255, 0.12);
       animation: sfCardAppear 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -207,7 +198,7 @@
       align-items: center;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .sf-card-num {
@@ -224,11 +215,11 @@
     }
 
     .sf-speak-btn {
-      background: rgba(0, 243, 255, 0.15);
+      background: rgba(0, 243, 255, 0.14);
       border: 1px solid rgba(0, 243, 255, 0.45);
       color: #00f3ff;
-      border-radius: 8px;
-      padding: 6px 13px;
+      border-radius: 9px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -236,7 +227,7 @@
     }
 
     .sf-speak-btn:hover {
-      background: rgba(0, 243, 255, 0.3);
+      background: rgba(0, 243, 255, 0.28);
     }
 
     .sf-card-text {
@@ -247,20 +238,18 @@
     }
 
     @media (max-width: 480px) {
-      #space-fanty-app { padding: 32px 16px; }
+      .sf-app { padding: 28px 16px; }
       .sf-title { font-size: 22px; }
-      .sf-card-text { font-size: 17px; }
-      .sf-input { width: 105px; font-size: 22px; }
-      .sf-btn-primary { padding: 0 22px; font-size: 15px; }
+      .sf-card-text { font-size: 18px; }
     }
   </style>
 </head>
 <body>
   <div class="sf-stars"></div>
 
-  <main id="space-fanty-app">
-    <div class="sf-badge">КОСМИЧЕСКИЕ ФАНТЫ</div>
-    <h1 class="sf-title">Загадай число от 1 до 211</h1>
+  <main class="sf-app">
+    <div class="sf-badge">БОРТОВОЙ КОМПЬЮТЕР • ФАНТЫ</div>
+    <h1 class="sf-title">Введи число от 1 до 211</h1>
 
     <div class="sf-controls">
       <input type="number" id="sf-input" class="sf-input" min="1" max="211" placeholder="№" inputmode="numeric" />
@@ -269,16 +258,15 @@
 
     <div class="sf-sub-controls">
       <button type="button" id="sf-btn-random" class="sf-btn sf-btn-secondary">🎲 Случайное число</button>
-      <button type="button" id="sf-btn-auto-voice" class="sf-btn sf-btn-voice active" title="Включить или выключить автоозвучку">🔊 Голос: ВКЛ</button>
     </div>
 
-    <div id="sf-card" class="sf-card sf-hidden">
+    <section id="sf-card" class="sf-card sf-hidden" aria-live="polite">
       <div class="sf-card-header">
         <span id="sf-card-num" class="sf-card-num">ФАНТ №1</span>
-        <button type="button" id="sf-btn-speak" class="sf-speak-btn" title="Озвучить заново">🔈 Повторить</button>
+        <button type="button" id="sf-btn-speak" class="sf-speak-btn">↻ Повторить</button>
       </div>
       <div id="sf-card-text" class="sf-card-text"></div>
-    </div>
+    </section>
   </main>
 
   <script>
@@ -475,39 +463,163 @@
       const input = document.getElementById('sf-input');
       const btnShow = document.getElementById('sf-btn-show');
       const btnRandom = document.getElementById('sf-btn-random');
-      const btnAutoVoice = document.getElementById('sf-btn-auto-voice');
       const btnSpeak = document.getElementById('sf-btn-speak');
       const card = document.getElementById('sf-card');
       const cardNum = document.getElementById('sf-card-num');
       const cardText = document.getElementById('sf-card-text');
 
-      let autoVoice = true;
       let currentText = "";
+      let selectedVoice = null;
+      let audioCtx = null;
 
-      function speakText(text) {
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playSpaceTone(freqs, durations, type = 'sine', gainVal = 0.08) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        let now = ctx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now);
+          const dur = durations[idx] || 0.12;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+          now += dur * 0.85;
+        });
+      }
+
+      function playCommsBeep() {
+        playSpaceTone([587.33, 880], [0.09, 0.14], 'sine', 0.07);
+      }
+
+      function playPrizeFanfare() {
+        playSpaceTone([523.25, 659.25, 783.99, 1046.5], [0.11, 0.11, 0.11, 0.35], 'triangle', 0.11);
+      }
+
+      function playErrorBeep() {
+        playSpaceTone([240, 180], [0.12, 0.18], 'sawtooth', 0.05);
+      }
+
+      function pickBestRussianVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        const ruVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('ru'));
+        if (!ruVoices.length) return;
+
+        const priority = [
+          'svetlana', 'dariya', 'google', 'milena', 'irina', 'tatiana', 'natural', 'online', 'yandex'
+        ];
+
+        ruVoices.sort((a, b) => {
+          const nameA = a.name.toLowerCase();
+          const nameB = b.name.toLowerCase();
+          const scoreA = priority.findIndex(k => nameA.includes(k));
+          const scoreB = priority.findIndex(k => nameB.includes(k));
+          const normA = scoreA === -1 ? 99 : scoreA;
+          const normB = scoreB === -1 ? 99 : scoreB;
+          return normA - normB;
+        });
+
+        selectedVoice = ruVoices[0];
+      }
+
+      if ('speechSynthesis' in window) {
+        pickBestRussianVoice();
+        window.speechSynthesis.onvoiceschanged = pickBestRussianVoice;
+      }
+
+      function prepareSpeechText(raw) {
+        let text = raw
+          .replace(/🎁/g, '')
+          .replace(/!+/g, '!')
+          .replace(/([А-ЯЁ]{2,})/g, match => match.charAt(0) + match.slice(1).toLowerCase());
+
+        const stressMap = {
+          'по-разному': 'по-ра́зному',
+          'крадётся': 'крадё́тся',
+          'врастопырку': 'врастопы́рку',
+          'макарена': 'макарэ́на',
+          'макарену': 'макарэ́ну',
+          'писклявым': 'пискля́вым',
+          'щёчки': 'щё́чки',
+          'цаплю': 'ца́плю',
+          'замедленной': 'заме́дленной',
+          'мёд': 'мё́д',
+          'рэп': 'рэ́п',
+          'нло': 'эн-эл-о́',
+          'нло-тарелка': 'эн-эл-о́ таре́лка',
+          'шмяк': 'шмя́к',
+          'пук': 'пу́к',
+          'кря': 'кря́',
+          'пись': 'пи́сь',
+          'ззыы-зыы': 'ззы-зы́',
+          'баю-баюшки-баю': 'ба́ю-ба́юшки-баю́'
+        };
+
+        Object.keys(stressMap).forEach(word => {
+          const regex = new RegExp(word, 'gi');
+          text = text.replace(regex, stressMap[word]);
+        });
+
+        return text.trim();
+      }
+
+      function speakText(text, isPrize = false, isError = false) {
+        if (isError) {
+          playErrorBeep();
+        } else if (isPrize) {
+          playPrizeFanfare();
+        } else {
+          playCommsBeep();
+        }
+
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
-        const cleanText = text.replace(/🎁/g, '').replace(/!/g, '.');
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = 'ru-RU';
-        utterance.rate = 1.0;
-        utterance.pitch = 1.05;
-        window.speechSynthesis.speak(utterance);
+
+        const prepared = prepareSpeechText(text);
+        const chunks = prepared.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+        setTimeout(() => {
+          chunks.forEach((chunk, index) => {
+            const utterance = new SpeechSynthesisUtterance(chunk);
+            utterance.lang = 'ru-RU';
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.rate = 0.96;
+            utterance.pitch = isPrize ? 1.12 : 1.04;
+            window.speechSynthesis.speak(utterance);
+          });
+        }, isPrize ? 420 : 220);
       }
 
       function showTask(num) {
         const n = parseInt(num, 10);
         card.classList.remove('sf-hidden', 'sf-prize');
-        
+
         card.style.animation = 'none';
-        card.offsetHeight;
+        void card.offsetWidth;
         card.style.animation = null;
 
         if (isNaN(n) || n < 1 || n > 211) {
           cardNum.textContent = "ОШИБКА КООРДИНАТ";
           currentText = "Введи число от 1 до 211!";
           cardText.textContent = currentText;
-          if (autoVoice) speakText(currentText);
+          speakText(currentText, false, true);
           return;
         }
 
@@ -515,11 +627,12 @@
           cardNum.textContent = "ПУСТОЙ СЕКТОР №" + n;
           currentText = "Этот номер свободен! Загадай другое число.";
           cardText.textContent = currentText;
-          if (autoVoice) speakText(currentText);
+          speakText(currentText, false, true);
           return;
         }
 
-        if (n >= 186 && n <= 211) {
+        const isPrize = n >= 186 && n <= 211;
+        if (isPrize) {
           card.classList.add('sf-prize');
           cardNum.textContent = "ПРИЗОВОЙ СЕКТОР №" + n;
         } else {
@@ -528,10 +641,7 @@
 
         currentText = tasks[n];
         cardText.textContent = currentText;
-
-        if (autoVoice) {
-          speakText(currentText);
-        }
+        speakText(currentText, isPrize, false);
       }
 
       btnShow.addEventListener('click', () => showTask(input.value));
@@ -550,17 +660,12 @@
         showTask(randomKey);
       });
 
-      btnAutoVoice.addEventListener('click', () => {
-        autoVoice = !autoVoice;
-        btnAutoVoice.textContent = autoVoice ? "🔊 Голос: ВКЛ" : "🔇 Голос: ВЫКЛ";
-        btnAutoVoice.classList.toggle('active', autoVoice);
-        if (!autoVoice && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      });
-
       btnSpeak.addEventListener('click', () => {
-        if (currentText) speakText(currentText);
+        if (currentText) {
+          const n = parseInt(input.value, 10);
+          const isPrize = !isNaN(n) && n >= 186 && n <= 211;
+          speakText(currentText, isPrize, false);
+        }
       });
     })();
   </script>
