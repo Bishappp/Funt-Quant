@@ -1,1115 +1,1796 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ФАНТЫ КВАНТЫ — Космическая игра</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ФАНТЫ КВАНТЫ — Игра для компании</title>
+<style>
+  :root {
+    --bg-dark: #090612;
+    --bg-card: rgba(22, 16, 44, 0.78);
+    --neon-cyan: #00f3ff;
+    --neon-pink: #ff007f;
+    --neon-purple: #b537f2;
+    --neon-gold: #ffd700;
+    --text-main: #ffffff;
+    --text-muted: #a69ec4;
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #05020a;
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #ffffff;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: 8px;
-      overflow-x: hidden;
-    }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(181, 55, 242, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.15) 0%, transparent 45%),
+      linear-gradient(180deg, #090612 0%, #120b26 100%);
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px;
+    overflow-x: hidden;
+  }
 
-    #space-fanty-app {
-      position: relative;
-      width: 100%;
-      max-width: 680px;
-      height: calc(100dvh - 16px);
-      max-height: 760px;
-      min-height: 540px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      background: radial-gradient(ellipse at top, #1c0f38 0%, #090414 70%, #05020a 100%);
-      padding: 18px 16px 14px;
-      border-radius: 22px;
-      box-shadow: 0 0 40px rgba(138, 43, 226, 0.35), inset 0 0 25px rgba(0, 243, 255, 0.15);
-      border: 1px solid rgba(0, 243, 255, 0.38);
-    }
+  .phone-frame {
+    width: 100%;
+    max-width: 430px;
+    min-height: 88dvh;
+    background: rgba(14, 10, 28, 0.85);
+    border: 1.5px solid rgba(0, 243, 255, 0.25);
+    border-radius: 34px;
+    box-shadow: 
+      0 0 35px rgba(0, 243, 255, 0.12),
+      0 0 70px rgba(255, 0, 127, 0.1),
+      inset 0 0 20px rgba(181, 55, 242, 0.1);
+    padding: 22px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    position: relative;
+    backdrop-filter: blur(16px);
+  }
 
-    .sf-stars {
-      position: absolute;
-      inset: 0;
-      background-image: 
-        radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 80px 120px, #00f3ff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 160px 70px, #ff00e5, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 250px 190px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 340px 50px, #00f3ff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 420px 160px, #ffffff, rgba(0,0,0,0));
-      background-size: 450px 250px;
-      opacity: 0.55;
-      pointer-events: none;
-      animation: sfTwinkle 8s infinite alternate;
-    }
+  /* Header */
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
 
-    @keyframes sfTwinkle {
-      0% { opacity: 0.35; }
-      100% { opacity: 0.75; }
-    }
+  .logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
 
-    .sf-top-section {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 540px;
-      margin: 0 auto;
-      text-align: center;
-      flex-shrink: 0;
-    }
+  .logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+  }
 
-    .sf-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      color: #00f3ff;
-      border: 1px solid rgba(0, 243, 255, 0.55);
-      background: rgba(0, 243, 255, 0.08);
-      padding: 5px 16px;
-      border-radius: 50px;
-      margin-bottom: 8px;
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.85);
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
-    }
+  .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--neon-cyan);
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
 
-    .sf-rule {
-      margin: 0 0 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #f3ebff;
-      letter-spacing: 0.2px;
-    }
+  .status-badge.pro {
+    color: var(--neon-gold);
+  }
 
-    .sf-counter-bar {
-      font-size: 12px;
-      font-weight: 600;
-      color: #b4a7d6;
-      margin-bottom: 12px;
-    }
+  .top-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
 
-    .sf-counter-bar span {
-      color: #00f3ff;
-      font-weight: 800;
-    }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border-radius: 14px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex: 0 0 46px;
+  }
 
-    .sf-counter-bar.unlocked span {
-      color: #ffd700;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
-    }
+  .icon-btn:hover, .icon-btn:active {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
+    background: rgba(0, 243, 255, 0.12);
+  }
 
-    .sf-controls {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
+  .icon-btn.key-active {
+    border-color: var(--neon-gold);
+    color: var(--neon-gold);
+  }
 
-    .sf-input {
-      width: 104px;
-      height: 50px;
-      background: rgba(15, 10, 35, 0.9);
-      border: 2px solid #00f3ff;
-      border-radius: 14px;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 800;
-      font-family: inherit;
-      text-align: center;
-      outline: none;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
-      transition: all 0.25s ease;
-      -moz-appearance: textfield;
-    }
+  /* Central Neon Circle Button */
+  .orb-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 6px 0 18px;
+    position: relative;
+    min-height: 276px;
+    flex: 0 0 276px;
+  }
 
-    .sf-input::-webkit-outer-spin-button,
-    .sf-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
+  .neon-orb-wrapper {
+    position: relative;
+    width: 276px;
+    height: 276px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-    .sf-input:focus {
-      border-color: #f042ff;
-      box-shadow: 0 0 22px rgba(240, 66, 255, 0.6);
-    }
+  .orb-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px dashed rgba(0, 243, 255, 0.45);
+    animation: spinSlow 18s linear infinite;
+    pointer-events: none;
+  }
 
-    .sf-btn {
-      cursor: pointer;
-      border: none;
-      border-radius: 14px;
-      font-weight: 800;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-    }
+  .orb-progress-svg {
+    position: absolute;
+    inset: -7px;
+    width: 290px;
+    height: 290px;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
 
-    .sf-btn:active {
-      transform: scale(0.97);
-    }
+  .orb-progress-circle {
+    fill: none;
+    stroke: var(--neon-pink);
+    stroke-width: 5;
+    stroke-dasharray: 616;
+    stroke-dashoffset: 616;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.05s linear;
+    filter: drop-shadow(0 0 8px var(--neon-pink));
+  }
 
-    .sf-btn-primary {
-      height: 50px;
-      padding: 0 24px;
-      font-size: 15px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #090414;
-      background: linear-gradient(135deg, #00f3ff 0%, #00b8ff 100%);
-      box-shadow: 0 0 18px rgba(0, 243, 255, 0.55);
-    }
+  .neon-orb {
+    width: 244px;
+    height: 244px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #24174d 0%, #0d0821 75%);
+    border: 3px solid var(--neon-cyan);
+    box-shadow: 
+      0 0 25px rgba(0, 243, 255, 0.55),
+      0 0 55px rgba(181, 55, 242, 0.35),
+      inset 0 0 24px rgba(0, 243, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    z-index: 2;
+    padding: 14px;
+    text-align: center;
+    animation: orbGlow 2.8s ease-in-out infinite;
+  }
 
-    .sf-btn-primary:hover {
-      box-shadow: 0 0 26px rgba(0, 243, 255, 0.85);
+  @keyframes orbGlow {
+    0%, 100% {
+      box-shadow: 
+        0 0 25px rgba(0, 243, 255, 0.55),
+        0 0 55px rgba(181, 55, 242, 0.35),
+        inset 0 0 24px rgba(0, 243, 255, 0.35);
     }
+    50% {
+      box-shadow: 
+        0 0 38px rgba(0, 243, 255, 0.8),
+        0 0 80px rgba(255, 0, 127, 0.4),
+        inset 0 0 32px rgba(0, 243, 255, 0.5);
+    }
+  }
 
-    .sf-btn-random {
-      width: 100%;
-      max-width: 320px;
-      height: 44px;
-      background: linear-gradient(135deg, rgba(240, 66, 255, 0.22) 0%, rgba(138, 43, 226, 0.3) 100%);
-      color: #ffffff;
-      border: 1.5px solid #f042ff;
-      font-size: 14px;
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgba(240, 66, 255, 0.25);
-    }
+  .neon-orb:active, .neon-orb.holding {
+    transform: scale(0.94);
+    border-color: var(--neon-pink);
+    animation: none;
+    box-shadow: 
+      0 0 35px rgba(255, 0, 127, 0.75),
+      0 0 70px rgba(181, 55, 242, 0.5),
+      inset 0 0 30px rgba(255, 0, 127, 0.45);
+  }
 
-    .sf-btn-random:hover {
-      background: rgba(240, 66, 255, 0.35);
-      box-shadow: 0 0 22px rgba(240, 66, 255, 0.5);
-    }
+  .neon-orb.input-mode {
+    border-color: var(--neon-gold);
+    animation: none;
+    box-shadow: 
+      0 0 32px rgba(255, 215, 0, 0.65),
+      inset 0 0 24px rgba(255, 215, 0, 0.3);
+    cursor: default;
+  }
 
-    /* Фиксированная центральная зона карточки, чтобы рамка не прыгала */
-    .sf-middle-section {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 540px;
-      margin: 12px auto;
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
+  .orb-number {
+    font-size: 64px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 14px var(--neon-cyan);
+    line-height: 1;
+  }
 
-    .sf-card {
-      width: 100%;
-      height: 100%;
-      background: rgba(20, 12, 46, 0.92);
-      border: 1.5px solid #f042ff;
-      border-radius: 18px;
-      padding: 16px 18px;
-      text-align: left;
-      box-shadow: 0 0 28px rgba(240, 66, 255, 0.3), inset 0 0 18px rgba(0, 243, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+  .orb-label {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--neon-cyan);
+    margin-top: 8px;
+  }
 
-    .sf-card.sf-animate {
-      animation: sfCardPulse 0.3s ease;
-    }
+  .orb-subhint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
 
-    @keyframes sfCardPulse {
-      0% { transform: scale(0.985); opacity: 0.75; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+  /* Inside Orb Input Mode */
+  .orb-input-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
 
-    .sf-card.sf-prize {
-      border-color: #ffd700;
-      box-shadow: 0 0 32px rgba(255, 215, 0, 0.48), inset 0 0 20px rgba(255, 215, 0, 0.18);
-    }
+  .neon-orb.input-mode .orb-display-box {
+    display: none;
+  }
 
-    .sf-card.sf-paywall {
-      border-color: #00f3ff;
-      background: linear-gradient(180deg, rgba(24, 14, 56, 0.96) 0%, rgba(12, 7, 30, 0.98) 100%);
-      box-shadow: 0 0 32px rgba(0, 243, 255, 0.38), inset 0 0 20px rgba(240, 66, 255, 0.18);
-    }
+  .neon-orb.input-mode .orb-input-box {
+    display: flex;
+  }
 
-    .sf-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      flex-shrink: 0;
-    }
+  .orb-num-input {
+    width: 110px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.5px solid var(--neon-gold);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 6px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+  }
 
-    .sf-card-num {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #f042ff;
-      text-shadow: 0 0 8px rgba(240, 66, 255, 0.7);
-    }
+  .orb-num-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 18px;
+  }
 
-    .sf-prize .sf-card-num {
-      color: #ffd700;
-      text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
-    }
+  .orb-input-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
 
-    .sf-paywall .sf-card-num {
-      color: #00f3ff;
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
-    }
+  .orb-mini-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
-    .sf-speak-btn {
-      background: rgba(0, 243, 255, 0.14);
-      border: 1px solid rgba(0, 243, 255, 0.45);
-      color: #00f3ff;
-      border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: 0.2s;
-    }
+  .orb-ok-btn {
+    background: var(--neon-gold);
+    color: #110b24;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
 
-    .sf-speak-btn:hover {
-      background: rgba(0, 243, 255, 0.28);
-    }
+  .orb-cancel-btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
 
-    .sf-card-body {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-right: 2px;
-    }
+  .gesture-tip { display: none; }
 
-    .sf-card-body::-webkit-scrollbar {
-      width: 4px;
-    }
+  .music-btn.playing {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.35);
+    background: rgba(0, 243, 255, 0.1);
+  }
+  .music-hint { display: none; }
 
-    .sf-card-body::-webkit-scrollbar-thumb {
-      background: rgba(0, 243, 255, 0.35);
-      border-radius: 4px;
-    }
+  /* Task Card */
+  .task-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(181, 55, 242, 0.35);
+    border-radius: 22px;
+    padding: 18px 16px;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    position: relative;
+    transition: all 0.25s ease;
+  }
 
-    .sf-card-text {
-      font-size: 18px;
-      line-height: 1.48;
-      font-weight: 600;
-      color: #ffffff;
-      text-align: center;
-    }
+  .task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
 
-    .sf-placeholder-text {
-      font-size: 15px;
-      line-height: 1.5;
-      font-weight: 500;
-      color: #b8addb;
-      text-align: center;
-    }
+  .task-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: rgba(0, 243, 255, 0.14);
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0, 243, 255, 0.3);
+  }
 
-    /* Стили экрана оплаты и ввода ключа */
-    .sf-paywall-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-    }
+  .task-badge.locked {
+    background: rgba(255, 0, 127, 0.16);
+    color: #ff6bb5;
+    border-color: rgba(255, 0, 127, 0.4);
+  }
 
-    .sf-paywall-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      margin: 0;
-    }
+  .task-badge.gift {
+    background: rgba(255, 215, 0, 0.2);
+    color: var(--neon-gold);
+    border-color: rgba(255, 215, 0, 0.6);
+    animation: giftPulse 0.9s ease-in-out infinite alternate;
+  }
 
-    .sf-paywall-desc {
-      font-size: 13px;
-      line-height: 1.4;
-      color: #d3c8f5;
-      margin: 0;
-    }
+  .task-card.gift {
+    border-color: var(--neon-gold);
+    box-shadow: 0 0 32px rgba(255, 215, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: giftPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-    .sf-btn-buy-key {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 14px;
-      color: #090414;
-      background: linear-gradient(135deg, #ffd700 0%, #ff9d00 100%);
-      box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
-      border-radius: 12px;
-    }
+  @keyframes giftPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
 
-    .sf-btn-buy-key:hover {
-      box-shadow: 0 0 28px rgba(255, 215, 0, 0.8);
-    }
+  @keyframes giftPop {
+    0% { transform: scale(0.96); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
 
-    .sf-key-form {
-      display: flex;
-      width: 100%;
-      gap: 8px;
-      margin-top: 2px;
-    }
+  .voice-btn {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.18), rgba(181, 55, 242, 0.22));
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    color: #fff;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
 
-    .sf-key-input {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 42px;
-      background: rgba(10, 6, 26, 0.95);
-      border: 1.5px solid rgba(0, 243, 255, 0.55);
-      border-radius: 10px;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      font-family: inherit;
-      padding: 0 12px;
-      outline: none;
-    }
+  .voice-btn:hover {
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
+  }
 
-    .sf-key-input::placeholder {
-      color: #7d70a6;
-      font-weight: 500;
-    }
+  .voice-btn.speaking {
+    border-color: var(--neon-pink);
+    background: rgba(255, 0, 127, 0.28);
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+    animation: pulseGlow 1.2s infinite alternate;
+  }
 
-    .sf-key-input:focus {
-      border-color: #00f3ff;
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
-    }
+  .task-text {
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #f7f5ff;
+    text-align: center;
+    margin: auto 0;
+    padding: 8px 4px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
 
-    .sf-btn-activate {
-      height: 42px;
-      padding: 0 16px;
-      font-size: 13px;
-      color: #090414;
-      background: linear-gradient(135deg, #00f3ff 0%, #00b8ff 100%);
-      border-radius: 10px;
-      flex-shrink: 0;
-    }
+  .paywall-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 6px 0;
+  }
 
-    .sf-key-error {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ff5c8a;
-      min-height: 16px;
-      margin: 0;
-    }
+  .paywall-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--neon-gold);
+  }
 
-    /* Нижняя кнопка PDF-версии */
-    .sf-bottom-section {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 540px;
-      margin: 0 auto;
-      flex-shrink: 0;
-    }
+  .paywall-desc {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
 
-    .sf-btn-pdf {
-      width: 100%;
-      padding: 11px 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      border-radius: 12px;
-      color: #d6faff;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.35;
-      box-shadow: 0 0 12px rgba(0, 243, 255, 0.12);
-    }
+  .offer-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.12), rgba(255, 0, 127, 0.08));
+  }
 
-    .sf-btn-pdf:hover {
-      background: rgba(0, 243, 255, 0.15);
-      border-color: #00f3ff;
-      color: #ffffff;
-    }
+  .offer-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--neon-gold);
+    text-align: center;
+  }
 
-    .sf-hidden {
-      display: none !important;
-    }
+  .offer-desc {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #e2dcf8;
+    text-align: center;
+  }
 
-    @media (max-width: 480px) {
-      body {
-        padding: 4px;
-      }
-      #space-fanty-app {
-        height: calc(100dvh - 8px);
-        max-height: none;
-        min-height: 480px;
-        padding: 14px 12px 12px;
-        border-radius: 18px;
-      }
-      .sf-badge {
-        font-size: 11px;
-        padding: 4px 14px;
-        margin-bottom: 6px;
-      }
-      .sf-rule {
-        font-size: 13px;
-      }
-      .sf-counter-bar {
-        font-size: 11.5px;
-        margin-bottom: 10px;
-      }
-      .sf-input {
-        width: 94px;
-        height: 46px;
-        font-size: 20px;
-      }
-      .sf-btn-primary {
-        height: 46px;
-        padding: 0 20px;
-        font-size: 14px;
-      }
-      .sf-btn-random {
-        height: 40px;
-        font-size: 13px;
-      }
-      .sf-middle-section {
-        margin: 10px auto;
-      }
-      .sf-card {
-        padding: 14px 14px;
-      }
-      .sf-card-text {
-        font-size: 16.5px;
-      }
-      .sf-btn-pdf {
-        font-size: 12px;
-        padding: 10px 12px;
-      }
-    }
-  </style>
+  .counter-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.3;
+  }
+
+  .free-counter {
+    color: var(--neon-gold);
+    font-weight: 600;
+  }
+
+  .paywall-btns {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .btn-buy-key {
+    flex: 1;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 11px 10px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 0 16px rgba(255, 0, 127, 0.45);
+  }
+
+  .btn-enter-key {
+    flex: 1;
+    background: rgba(255, 215, 0, 0.15);
+    border: 1px solid var(--neon-gold);
+    color: var(--neon-gold);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 11px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .task-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .voice-btn.active-voice {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+  }
+
+  /* Bottom Actions */
+  .bottom-section {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .pdf-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.14), rgba(181, 55, 242, 0.18));
+    border: 1px solid rgba(0, 243, 255, 0.4);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.15);
+    transition: all 0.2s ease;
+  }
+
+  .pdf-btn:hover, .pdf-btn:active {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 22px rgba(0, 243, 255, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .sub-links-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .sub-link-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e4defa;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sub-link-btn:hover {
+    border-color: var(--neon-pink);
+    color: #fff;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 3, 14, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 380px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    background: #140e2b;
+    border: 1.5px solid var(--neon-cyan);
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.25);
+    position: relative;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .rules-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #e2dcf8;
+  }
+
+  .rules-list li {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border-left: 3px solid var(--neon-cyan);
+  }
+
+  .key-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(0, 243, 255, 0.4);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    margin: 10px 0;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .key-input:focus {
+    border-color: var(--neon-gold);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+  }
+
+  .key-msg {
+    font-size: 12.5px;
+    text-align: center;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  .modal-primary-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    color: #090612;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .modal-secondary-link {
+    display: block;
+    text-align: center;
+    color: var(--neon-gold);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 6px;
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pulseGlow {
+    from { box-shadow: 0 0 8px rgba(255, 0, 127, 0.4); }
+    to { box-shadow: 0 0 18px rgba(255, 0, 127, 0.85); }
+  }
+</style>
 </head>
 <body>
 
-<div id="space-fanty-app">
-  <div class="sf-stars"></div>
-
-  <div class="sf-top-section">
-    <div class="sf-badge">ФАНТЫ КВАНТЫ</div>
-    <p class="sf-rule">Жми случайное число и выполняй задания ✨</p>
-    <div id="sf-counter-bar" class="sf-counter-bar">Бесплатных заданий осталось: <span id="sf-free-left">29</span></div>
-
-    <div class="sf-controls">
-      <input type="number" id="sf-input" class="sf-input" min="1" max="211" placeholder="№" inputmode="numeric" />
-      <button type="button" id="sf-btn-show" class="sf-btn sf-btn-primary">Показать</button>
+<div class="phone-frame">
+  <!-- Top Bar -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo">ФАНТЫ КВАНТЫ</div>
+      <div class="status-badge" id="accessStatus">Бесплатно: 40 заданий</div>
     </div>
-
-    <button type="button" id="sf-btn-random" class="sf-btn sf-btn-random">🎲 Случайное число</button>
+    <div class="top-actions">
+      <button class="icon-btn" id="openRulesBtn" title="Правила игры" aria-label="Правила">📖</button>
+      <button class="icon-btn" id="openKeyBtn" title="Ввести ключ доступа" aria-label="Ключ">🔑</button>
+      <button class="icon-btn music-btn" id="musicBtn" type="button" aria-label="Музыка" title="Музыка: нажми — вкл/выкл, зажми — громкость">🎵</button>
+    </div>
   </div>
 
-  <div class="sf-middle-section">
-    <div id="sf-card" class="sf-card">
-      <div class="sf-card-header">
-        <span id="sf-card-num" class="sf-card-num">ГОТОВ К СТАРТУ</span>
-        <button type="button" id="sf-btn-speak" class="sf-speak-btn sf-hidden" title="Озвучить заново">↻ Повторить</button>
-      </div>
-
-      <div class="sf-card-body">
-        <div id="sf-card-text" class="sf-placeholder-text">
-          Введи число от 1 до 211 или нажми «Случайное число», чтобы открыть космический фант!
+  <!-- Central Neon Button -->
+  <div class="orb-section">
+    <div class="neon-orb-wrapper">
+      <div class="orb-ring-outer"></div>
+      <svg class="orb-progress-svg" viewBox="0 0 208 208">
+        <circle class="orb-progress-circle" id="holdProgress" cx="104" cy="104" r="98"></circle>
+      </svg>
+      
+      <div class="neon-orb" id="neonOrb" role="button" tabindex="0" aria-label="Кнопка выбора задания">
+        <!-- Normal Display -->
+        <div class="orb-display-box" id="orbDisplayBox">
+          <div class="orb-number" id="orbNumber">ЖМИ</div>
+          <div class="orb-label" id="orbLabel">Фант</div>
+          <div class="orb-subhint">зажми — впиши №</div>
         </div>
 
-        <div id="sf-paywall-box" class="sf-paywall-box sf-hidden">
-          <p class="sf-paywall-title">🚀 Бесплатные задания закончились!</p>
-          <p class="sf-paywall-desc">Приобрети ключ доступа, чтобы открыть все 211 заданий и призовые сектора без ограничений.</p>
-          <a href="https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5" target="_blank" rel="noopener noreferrer" id="sf-btn-buy" class="sf-btn sf-btn-buy-key">
-            🔑 Купить ключ доступа к игре
-          </a>
-          <div class="sf-key-form">
-            <input type="text" id="sf-key-input" class="sf-key-input" placeholder="Введи ключ доступа..." autocomplete="off" />
-            <button type="button" id="sf-btn-activate" class="sf-btn sf-btn-activate">Открыть</button>
+        <!-- Hold Input Mode -->
+        <div class="orb-input-box" id="orbInputBox">
+          <input type="number" id="orbNumberInput" class="orb-num-input" min="1" max="379" placeholder="№" inputmode="numeric">
+          <div class="orb-input-actions">
+            <button type="button" class="orb-mini-btn orb-ok-btn" id="orbConfirmBtn">ОК</button>
+            <button type="button" class="orb-mini-btn orb-cancel-btn" id="orbCancelBtn">✕</button>
           </div>
-          <p id="sf-key-error" class="sf-key-error"></p>
         </div>
       </div>
     </div>
+
   </div>
 
-  <div class="sf-bottom-section">
-    <a href="https://app.lava.top/products/a7bf723d-102f-49bf-ae54-dfa30e0d26df" target="_blank" rel="noopener noreferrer" class="sf-btn sf-btn-pdf">
-      📄 Цифровая версия в PDF — распечатай и играй
+  <audio id="bgMusic" preload="none" loop></audio>
+
+  <!-- Task Card -->
+  <div class="task-card">
+    <div class="task-card-header">
+      <span class="task-badge" id="taskBadge">Готовы к игре?</span>
+    </div>
+
+    <div class="task-text" id="taskText">
+      Нажми на большую кнопку — и получишь весёлое задание! Хочешь выбрать номер сам? Зажми кнопку.
+    </div>
+
+    <!-- Offer on the 40th (last free) task -->
+    <div class="offer-box" id="offerBox">
+      <div class="offer-title">🎁 Это 40-е — последнее бесплатное задание!</div>
+      <div class="offer-desc">
+        Хочешь играть дальше? Купи ключ доступа — и откроются все 379 заданий.
+      </div>
+      <div class="paywall-btns">
+        <a href="https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5" target="_blank" rel="noopener" class="btn-buy-key" id="offerBuyKeyLink">🛒 Купить ключ</a>
+        <button type="button" class="btn-enter-key" id="offerKeyBtn">🔑 Ввести ключ</button>
+      </div>
+    </div>
+
+    <!-- Paywall inside card when > 40 without key -->
+    <div class="paywall-box" id="paywallBox">
+      <div class="paywall-title">🔒 Задание №<span id="lockedNumDisplay">41</span> закрыто</div>
+      <div class="paywall-desc">
+        Задания с 1 по 40 — бесплатно. С ключом доступа откроются все 379 заданий!
+      </div>
+      <div class="paywall-btns">
+        <!-- ЗАМЕНИТЕ ССЫЛКУ НИЖЕ НА ВАШУ ССЫЛКУ ОПЛАТЫ КЛЮЧА -->
+        <a href="https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5" target="_blank" rel="noopener" class="btn-buy-key" id="buyKeyLink">🛒 Купить ключ</a>
+        <button type="button" class="btn-enter-key" id="paywallKeyBtn">🔑 У меня есть ключ</button>
+      </div>
+    </div>
+
+    <div class="task-footer">
+      <div class="counter-stack">
+        <span id="deckCounter">Бесплатно: 1–40 из 379</span>
+        <span id="freeCounter" class="free-counter">🎟 Израсходовано бесплатных: 0 из 40</span>
+      </div>
+      <button class="voice-btn" id="speakBtn" type="button" title="Озвучка: нажми, чтобы включить или выключить">
+        <span id="speakIcon">🔊</span> <span id="speakLabel">Озвучка</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Links -->
+  <div class="bottom-section">
+    <a href="https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5" target="_blank" rel="noopener" class="pdf-btn" id="bottomBuyKeyLink">
+      🔑 Купить ключ доступа для всей игры
     </a>
   </div>
 </div>
 
+<!-- Rules Modal -->
+<div class="modal-overlay" id="rulesModal">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span>📖 Правила игры</span>
+      <button class="modal-close" id="closeRulesBtn">&times;</button>
+    </div>
+    <ul class="rules-list">
+      <li><strong>1. Нажми:</strong> нажми на большую круглую кнопку — выпадет случайное задание, а игра прочитает его вслух.</li>
+      <li><strong>2. Выбери номер:</strong> зажми кнопку — появится окошко, куда можно вписать номер задания.</li>
+      <li><strong>3. Бесплатно:</strong> задания с 1 по 40. Под карточкой видно, сколько бесплатных заданий уже израсходовано.</li>
+      <li><strong>4. Ключ:</strong> на 40-м задании игра предложит купить ключ или ввести его. После ввода откроются все 379 заданий.</li>
+      <li><strong>5. Музыка:</strong> нажми на кнопку «Музыка» — включить или выключить. Зажми — сделаешь тише, а если держать дольше — громче.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Key Modal -->
+<div class="modal-overlay" id="keyModal">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span>🔑 Активация полной версии</span>
+      <button class="modal-close" id="closeKeyBtn">&times;</button>
+    </div>
+    <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.45;">
+      Введи ключ доступа — и откроются все 379 заданий игры «Фанты Кванты».
+    </p>
+    <input type="text" id="accessKeyInput" class="key-input" placeholder="Вставь ключ доступа...">
+    <div class="key-msg" id="keyMsg"></div>
+    <button type="button" class="modal-primary-btn" id="activateKeySubmit">Открыть все задания</button>
+    <!-- ЗАМЕНИТЕ ССЫЛКУ НИЖЕ НА ВАШУ ССЫЛКУ ПОЛУЧЕНИЯ КЛЮЧА -->
+    <a href="https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5" target="_blank" rel="noopener" class="modal-secondary-link">Нет ключа? Купить ключ доступа →</a>
+  </div>
+</div>
+
 <script>
-(function() {
-  const ACCESS_KEY = "qsqs17845#";
-  const FREE_LIMIT = 29; // На 30-м задании предлагаем купить ключ
-  const STORAGE_COUNT_KEY = "fk_used_count_v2";
-  const STORAGE_UNLOCK_KEY = "fk_unlocked_v2";
+  // ==========================================
+  // НАСТРОЙКИ ССЫЛОК И КЛЮЧА ДОСТУПА
+  // ==========================================
+  const VALID_KEY = "qsqs17845#"; // Ваш ключ доступа
+  const FREE_LIMIT = 40;          // Количество бесплатных заданий (1..40)
+  const KEY_BUY_URL = "https://app.lava.top/products/ae227591-02e4-4331-8131-e5d52dc85fc5"; // Ссылка на покупку ключа
+  const PDF_FILE_URL = "https://app.lava.top/products/a7bf723d-102f-49bf-ae54-dfa30e0d26df";    // Ссылка на цифровую версию
+  const MUSIC_URL = "https://www.dropbox.com/scl/fi/s98vj55vdp7vtp89vuvg9/qsqs.ru-quantum-space-quantum-solar.mp3?rlkey=sgrlhs9pp4ruhpeb88dh2ufhi&st=0fi69gtv&raw=1";
 
-  const tasks = {
-    1: "Спой оперным голосом любой припев песни",
-    2: "Поздоровайся со всеми ладошкой, озвучивая по-разному звук хлопка",
-    3: "Изобрази инопланетянина, который очень голоден",
-    4: "Изобрази обезьянку, которая увидела свою лучшую подругу или друга",
-    5: "Поздоровайся со всеми кулачками со звуком: Пам, Тыщ, Бах и так далее",
-    6: "Выбери игрока, встаньте друг против друга. Ты смешно двигаешься, а он всё повторяет 1 минуту",
-    7: "Устройте эпичную драку в ЗАМЕДЛЕННОЙ съёмке с игроком справа 1 минуту",
-    8: "Напой любую песню, заменяя слова на «ПИУ-ПИУ»",
-    9: "Изобрази ЦАПЛЮ, которая постоянно чихает и пытается что-то сказать",
-    10: "Изобрази, как ты едешь на гоночной машине, объезжая всех игроков!",
-    11: "Нарисуй смешного котика с закрытыми глазами, как получится",
-    12: "Всем надуть щёчки! И барабанить по ним, напевая: «Антошка, пойдём копать картошку»",
-    13: "Отправь трём игрокам воздушные поцелуи, говоря каждому приятные слова",
-    14: "Всем изображать обезьянок, чесаться и говорить «УААА» одну минуту",
-    15: "Изобрази профессора, который всё забыл",
-    16: "Поздоровайся со всеми за руку по-разному",
-    17: "Станцуй африканский танец, напевая что-то в стиле макарена",
-    18: "Прохлопай выдуманный ритм по пузику, а остальные пусть повторят",
-    19: "Прыгай на одной ноге и громко ИКАЙ 5 раз",
-    20: "Погладь по-разному трёх человек и скажи: «Всё будет ХОРОШО!»",
-    21: "Спой любой припев песни очень писклявым голосом",
-    22: "Изобрази большую корону на своей голове, дай всем померить",
-    23: "Изобрази комарика, который очень сильно наелся",
-    24: "Изобрази, как крадётся кот, потрись плечиком с ближним, съешь вкусняшку",
-    25: "Изобрази одноногого пирата, который вдруг стал попугаем",
-    26: "Присядь 5 раз и каждый раз говори «ПУК» по-разному",
-    27: "Пожми всем руку и каждому сообщи своё имя с разной интонацией",
-    28: "Ты сидишь в огромном ТОРТЕ!!! Изобрази, как ты из него выпрыгиваешь",
-    29: "Изобрази привидение, которое когда кашляет, его все видят",
-    30: "Поздоровайся со всеми двумя ладошками, смешно озвучивай звук хлопка",
-    31: "Загадай супергероя — кто отгадает, тот делает следующее задание",
-    32: "Изобрази, как ты идёшь на работу, где тебе много платят",
-    33: "Изобрази рычание льва, который очень хочет спать",
-    34: "Изобрази смешного профессора, который путает слова",
-    35: "Нарисуй смайлики на ногте трём желающим игрокам",
-    36: "Подмигни трём игрокам по очереди и говори, например: «Ты классный», «Ты супер» и так далее",
-    37: "Придумай короткий танец — всем желающим повторить",
-    38: "Придумай себе новое имя и фамилию из названия цветков",
-    39: "Умеренно тряси ближайшего игрока, пока он поёт припев своей любимой песенки",
-    40: "Изобрази муху, которая впервые попробовала МЁД",
-    41: "Изобрази, как бы ты ехал на машине по очень большим кочкам",
-    42: "Всем изображать макаронину, которая болтается на ветру 1 минуту",
-    43: "Напиши своё имя и отчество на ладошке и прочти наоборот",
-    44: "Всем изображать пингвинов, которые здороваются надутым пузиком",
-    45: "Возьми короткое интервью у соседа справа, как бы в микрофон задай 3 вопроса: «Как прошёл день?..»",
-    46: "Нарисуй одному желающему на ладошке большой круглый смайлик с пятью глазами",
-    47: "Расскажи историю, как Страус стал супергероем",
-    48: "Изобрази смешного великана, который очень хочет в туалет",
-    49: "Сверни листочек трубочкой и говори громко: «Приём, приём! Сели, встали, молодцы!» — и так 3 раза",
-    50: "Сочини 3 новости о сегодняшней игре и как диктор в телевизоре озвучь",
-    51: "Спой в стиле РЭП на выдуманном языке, иногда вставляя русские слова",
-    52: "Одной рукой в воздухе рисуй большой квадрат, а другой треугольник, и так 3 раза",
-    53: "Изобрази великана, который уменьшается и потом увеличивается, медленно со звуком, повтори по-разному 3 раза",
-    54: "Пройтись всем желающим по очереди, как модель по подиуму, рекламируя свою одежду как самую дорогую на свете",
-    55: "Возьмись за большие пальцы ближайшего игрока, теперь это пульт управления космическим кораблём, изображайте, как облетаете планеты 1 минутку",
-    56: "Маленькие бумажки прилепи себе на щёчки, как веснушки, носить пока сами не отвалятся!",
-    57: "Порви бумажки, брось вверх и скажи: «С Новым годом!» Кто больше соберёт бумажек, тот и выиграл",
-    58: "Обменяйся с тремя ближайшими игроками приятными словами, например: «Вы великолепны» — «А вы восхитительны» и так далее по 2 раза",
-    59: "Сделай шапочку из фольги с антенной, изобрази звонок пришельцам, придумай, что они говорят?",
-    60: "Посвяти всех желающих в рыцари! Игроки встают на одно колено, а ты воображаемым мечом кладёшь его на одно плечо, потом на другое",
-    61: "Рисуй в воздухе воображаемой шпагой первую букву твоего имени и говори: «Я ГРОЗА ВСЕХ МОРЕЙ»",
-    62: "Сделайте снежок из смятой бумаги, это очень горячая КАРТОШКА! Перекидывайте друг другу, пытаясь не уронить и долго не держать в руках, играть 3 минутки",
-    63: "Всем закрыть глаза, встать на одну ногу, одной рукой чесать голову, а другой попу 1 минуту",
-    64: "Соедини руки в кольцо на уровне груди, как будто держишь ведро, и лови туда снежки от игроков из смятой бумаги, кто первый не попал, делает следующее задание",
-    65: "Открой книгу на любой странице. После каждого слова говори «КРЯ», читай 2 строчки. Если нет книги — прочти это задание, вставляя каждый раз слово «КРЯ»",
-    66: "Три игрока встают друг за другом и руками делают волну, поднимают руки то вверх, то вниз 1 минуту",
-    67: "Показывай всем простые движения, 3 разных варианта, желающие должны повторить",
-    68: "Придумай и расскажи 3 способа, как можно необычно использовать носок",
-    69: "Представь, что ты самый умный учёный, расскажи смешно, как работает НЛО-тарелка",
-    70: "Всем высунуть язык и попробовать достать до кончика носа, у кого получилось, делает следующее задание",
-    71: "Засмейся как злодей, изобрази, что лопнул от хохота и сдуйся как шарик",
-    72: "Всем потрястись 1 минуту, как будто вас ударило током, и издавать смешные звуки",
-    73: "Всем изображать танец ИНДЕЙЦЕВ с КОПЬЁМ у костра, петь букву «Аааа» и хлопать ладошкой по рту 1 минуту",
-    74: "Всем игрокам: трясти попкой, поднимая то одну ногу, то другую, ходить так 1 минуту",
-    75: "ВСЕМ игрокам вытянуть губки бантиком, выпучить глаза и, как будто пуская пузыри, изображать рыбок 1 минуту",
-    76: "Играем в «сломанный телефон»: придумай смешное слово и шепни его соседу. Он передаёт его дальше по цепочке. Какое слово получилось в конце?",
-    77: "Все встают в круг и начинают кривляться, кто первый засмеялся, приседает 5 раз",
-    78: "Все садятся на корточки, поднимают руки и так играют в догонялки, кого первого поймаешь, делает следующее задание",
-    79: "Поцелуйся в обе щёчки в воздухе с тремя игроками и говорите «Муа-Муа»",
-    80: "Подними две руки вверх и поздоровайся так двумя ладошками с тремя игроками",
-    81: "У тебя из пальчиков идёт ТОК. Всем скажи: «ЗАМРИ!» По очереди подходи к игрокам, включай и заряжай энергией каждого",
-    82: "Прочти состав на соке и после каждого слова говори слово «Пись!»",
-    83: "Смотри в трубу из ладошек. Игроки перед тобой кривляются, говоришь «СТОП!» Выбираешь самого смешного, фотографируешь",
-    84: "У тебя в руках горячее солнце. Подними его и передавай дальше, издавая разные звуки",
-    85: "Ты дрожащее желе! Игроки должны тебя обездвижить прямыми ладошками",
-    86: "Вдруг все попали в космос и кругом невесомость! Все медленно парят и отталкиваются друг от друга 1 минуту",
-    87: "Изобрази, что печатаешь на компьютере. Игрок слева должен озвучивать, что ты там понаписал",
-    88: "На одном листе все рисуют по смешной мордочке и ставят свою подпись",
-    89: "Закрой глаза. Кто-то из игроков говорит звук «Апчхи!» Отгадай, кто это был",
-    90: "Всем надуть щёчки! И по очереди лопать ладошками",
-    91: "Все закрывают глаза, ты незаметно дотрагиваешься до одного из игроков. Все должны отгадать, до кого ты дотронулся",
-    92: "Изобрази БОЛЬШУЮ ГОРИЛЛУ, которая ходит врастопырку и бьёт себя ладошками в грудь: «Уу-а-а-а»",
-    93: "Отвернись от всех, игроки позади тебя делают разные позы, говори «СТОП!», выбери троих и сдвинь их друг к другу, сфотографируй их",
-    94: "Ты стоишь перед невидимой стеной, изобрази это ладошками, игроки с другой стороны тоже это изображают, через минуту она тает!",
-    95: "Игроки быстро принимают разные смешные позы! Говори «ЗАМРИ!» Сфотографируй самых смешных",
-    96: "Ты ДИРИЖЁР! Каждый игрок придумывает себе звук из 3-х букв, на кого покажешь пальцем, тот его поёт",
-    97: "Выбери двух игроков, сядьте на корточки. Вы УЛИТКИ, кто медленней пройдёт 2 метра, тот выиграл!",
-    98: "Кругом лава! Только там, где ты стоишь — твёрдый остров. Ты должен всех обнять, только так всех спасёшь!",
-    99: "Вы все вдруг оказались на Балу, в бальных платьях, молча танцуете и кривляетесь, кто засмеётся, тот начинает кружиться 5 раз",
-    100: "Изобрази большую ШЛЯПУ на своей голове, дай всем померить",
-    101: "Нарисуй трём игрокам на ладошке по сердечку",
-    102: "Все делают звук дождя, ветра, грома, но очень-очень тихо, шёпотом",
-    103: "Поиграйте в ЭХО 1 минуту. Говоришь слово — игроки повторяют тише и тише и совсем тихо",
-    104: "Изобрази ТЮЛЕНЯ, который очень хочет спать",
-    105: "Изобрази робота-танцовщика, у которого скрипят все его железяки",
-    106: "Возьми ещё одно задание и спрячь у себя в одежде, кто отгадает, где лежит, тот и делает!",
-    107: "Нарисуй котика, как умеешь, подари тому, у кого есть котик",
-    108: "Присядь 5 раз и каждый раз издавай разные звуки кряхтения",
-    109: "Загадай животное, запиши на листочке, кто отгадает, того обними",
-    110: "Потрись с тремя ближайшими игроками спинкой, приговаривая: «Ой, как хорошо!»",
-    112: "Ты открыл новый вид животного! Дай ему смешное название!",
-    113: "Изобрази смешно Бабу-Ягу на скейте",
-    114: "Изобрази пирата, который нашёл своё сокровище и купается в нём",
-    115: "Кто дольше простоит на одной ноге с закрытыми глазами, выполняет следующее задание",
-    116: "Нарисуй носом в воздухе крупно слово — название мультика, кто отгадал, тому пожми руку",
-    117: "Ты русалка, изобрази смешно, как ты сбрасываешь хвост и отрастают ноги, и ты выбираешься из моря на сушу",
-    118: "Изобрази рок-гитариста, пой в стиле рок на выдуманном языке",
-    119: "Изобрази животное, а остальные пусть отгадают",
-    120: "Сделай из фольги себе эльфийские ушки и придумай магический жест",
-    121: "Изобрази ЕНОТА-полоскуна, который всё стирает, придумай ему смешное имя",
-    122: "ВСЕ встаньте друг за другом и ЧЕШИТЕ друг другу СПИНКИ! 2 минутки",
-    123: "Придумай смешной голос единорогу, поговори так с кем-нибудь",
-    124: "Изобрази смешно игру на барабанах, барабань не сильно по спинке ближайших игроков",
-    125: "Попрыгай как лягушка 3 раза и говори на каждый прыжок «ШМЯК!»",
-    126: "Поговори на выдуманном иностранном языке и потом смешно переведи!",
-    127: "Придумай название новому празднику, в честь кого бы он был?",
-    128: "Изобрази, как бы ты ехал на самой медленной машине",
-    129: "Сделай варежку из фольги, поздоровайся ею с пятью игроками",
-    130: "Прыгай на месте и считай до 10 очень писклявым голосом",
-    131: "Изобрази смешно самого сердитого человека, который сердится на свой палец",
-    132: "Сделай трусишки из фольги поверх одежды, разрекламируй их, присядь 3 раза",
-    133: "Изобрази дракона, который не выспался",
-    134: "Сделай сапог из фольги и мячик, отбей его 3 раза подряд вверх",
-    135: "Намотай на прядь волос фольгу, как дреды, так и ходи",
-    136: "Проморгай глазами столько раз, сколько хочешь обняться, обнимись",
-    137: "Пройдись как по подиуму на носочках, изображая, что у тебя самые крутые туфли",
-    138: "Расскажи смешную историю про невидимого друга",
-    139: "Расскажи смешную историю: почему тапок сбежал из шкафа?",
-    140: "Сделай большой бант из бумаги или фольги и прикрепи его на макушку",
-    141: "Сделай вид, что читаешь мысли игрока рядом, озвучь, о чём он как бы думает?",
-    142: "Объясни соседу слева, почему ему нужно покрасить волосы в оранжевый цвет",
-    143: "Загадай фрукт, напиши пальцем на спине у ближайшего игрока, пусть отгадает",
-    144: "Изобрази динозавра, придумай смешной звук, который он издаёт, всем повторить",
-    145: "Стучи легонечко кулачками по спине ближайшему игроку, а он должен громко петь разные буквы",
-    146: "Покажи, как ты целуешь большую лягушку в воздухе, смешно",
-    147: "Придумай своё простое приветствие руками и поприветствуй так трёх игроков",
-    148: "Изобрази пингвина и поздоровайся со всеми желающими пузиком",
-    149: "Представь, что ты смешная статуя, замри на 30 секунд",
-    150: "Всем спеть писклявым хором припев «В лесу родилась ёлочка»",
-    151: "Нарисуй на весь лист каляку-маляку, пририсуй глаза и хвостик! Поздравляю! Ты открыл новое животное! Как назовёшь?",
-    152: "Всем взяться за руки. Запускай ВОЛНУ руками, остальные её продолжают, так 2 минутки",
-    153: "Танцуй танец самой смешной кобры, шипя и извиваясь",
-    154: "Ты космонавт на луне, станцуй свой любимый танец медленно 1 минуту",
-    155: "Придумай смешное название для сказки, например: «Весёлая сосиска»... твой вариант",
-    156: "С тремя игроками поздоровайся носиками по-разному, легонечко",
-    157: "Сделай корону из фольги, отвернись от всех и кинь её, кто поймает, тот и носит её",
-    158: "Сфотографируй всех на телефон 3 раза, на каждый щелчок говорите «АНАНАС»",
-    159: "Подними руку вверх, соедини все пальчики, это клюв! Всё! Теперь ты СТРАУС, всех почеши так по голове",
-    160: "Завари воображаемый чай, налей всем в чашечки-ладошки, всем как бы пить с громким звуком хлюпанья",
-    161: "Всем сесть на корточки и, двигаясь по кругу, смешно кряхтеть, пройти так 3 кружочка",
-    162: "Завяжи глаза шарфиком, покрутись 3 раза, первого, кого поймаешь, делает следующее задание",
-    163: "Возьми ещё одно задание, спрячь у себя в одежде, тот, кто отгадает, где лежит задание, тот и выполняет",
-    164: "Ты диджей, играй на воображаемом столе, пой что-то вроде «тыщ-тыщ, на-на», все поднимают руки и танцуют так 1 минуту",
-    165: "Слепи длинные КОГТИ из фольги себе на одну руку, почеши всем желающим спинку",
-    166: "Сверни листочек трубочкой и говори громко: «Всем внимание, срочное сообщение, танцуем макарену 1 минуту»",
-    167: "Ты ведёшь репортаж с этой игры! Зажми нос и задавай смешные вопросы игрокам. Например: «Как ваше настроение?» и так далее",
-    168: "У игроков спроси: «ЧТО МНЕ СЕЙЧАС СДЕЛАТЬ?» Выбери самое интересное задание и сделай!",
-    169: "Возьми на коленочки самого маленького игрока, укачивай его, всем петь шёпотом «БАЮ-БАЮШКИ-БАЮ» 1 минуту",
-    170: "Нажимай легонечко пальцем на нос игрокам и придумывай разные звуки касания: «пик», «пук», «дзынь» и так далее",
-    171: "Выбрать игрока, соединиться лбами и произносить звук «Ззыы-Зыы» 1 минуту",
-    172: "Потереться с тремя игроками спинками, приговаривая: «ХОРОШО, ОЙ КАК ХОРОШО!»",
-    173: "Всем игрокам: расставить широко ноги и присесть наполовину, поднять руки и боком ходить по кругу, изображая КРАБИКОВ 1 минуту",
-    174: "Каждого желающего игрока необычно сфотографируй на телефон, говори: «КРИВЛЯЙСЯ!» и фоткай!",
-    175: "ВСЕ игроки становятся плечом к плечу, возьмите друг друга за плечи и раскачивайтесь в разные стороны, завывая как ВОЛКИ в лесу 1 минутку",
-    176: "ВСЕ игроки делают башню из ладошек, складывая их друг на друга, и говорите: «МЫ КРУТЫЕ! Ура!»",
-    177: "Выбери одного игрока, он что-то рассказывает без звука, а ты зажми нос и смешно озвучивай его",
-    180: "Ты скульптор! Составь из трёх игроков скульптуру, игроки должны тебя слушаться и вставать в те позы, которые ты показываешь, потом сфотографировать с разных ракурсов",
-    181: "На маленьком листе напиши имя героя из мультика и прикрепи игроку справа на лоб. Пусть отгадает, отвечать на вопрос только «ДА» или «НЕТ»",
-    182: "Выбери трёх игроков, они должны взяться за руки и перепутаться, а тебе предстоит их распутать!",
-    183: "Ты новогодняя ёлка, игрокам надо срочно нарядить тебя предметами, которые находятся рядом",
-    184: "Проведи смешную экскурсию по тому, что тебя окружает, например: кто-то из участников великая скульптура, кто-то знаменитый портрет",
-    185: "Ты настоящий волшебник или волшебница, взмахом руки и любого заклинания преврати каждого по очереди в разных смешных существ и животных"
-  };
+  // Применяем ссылки ко всем кнопкам на странице
+  document.getElementById("buyKeyLink").href = KEY_BUY_URL;
+  document.getElementById("bottomBuyKeyLink").href = KEY_BUY_URL;
+  document.getElementById("offerBuyKeyLink").href = KEY_BUY_URL;
+  document.querySelector(".modal-secondary-link").href = KEY_BUY_URL;
 
-  for (let i = 186; i <= 211; i++) {
-    tasks[i] = "УРА-УРА!!! ПОЛУЧИ ПОДАРОК!!! 🎁";
+  // ==========================================
+  // МУЗЫКА: клик — вкл/выкл, зажатие — громкость
+  // ==========================================
+  const musicBtn = document.getElementById("musicBtn");
+  const bgMusic = document.getElementById("bgMusic");
+  bgMusic.src = MUSIC_URL;
+  bgMusic.loop = true;
+  bgMusic.volume = 0.6;
+
+  let musicHoldTimer = null;
+  let musicVolumeTimer = null;
+  let musicHoldStart = 0;
+  let musicAdjusting = false;
+
+  function updateMusicUI() {
+    if (musicAdjusting) return;
+    const playing = !bgMusic.paused && !bgMusic.ended;
+    musicBtn.classList.toggle("playing", playing);
+    musicBtn.textContent = playing ? "🔊" : "🎵";
+    musicBtn.title = playing
+      ? "Музыка: вкл. Нажми — выкл, зажми — громкость"
+      : "Музыка: выкл. Нажми — вкл, зажми — громкость";
   }
 
-  let usedCount = parseInt(localStorage.getItem(STORAGE_COUNT_KEY) || "0", 10);
-  let isUnlocked = localStorage.getItem(STORAGE_UNLOCK_KEY) === "true";
-  let pendingTaskNum = null;
-  let currentSpeakText = "";
-
-  const counterBar = document.getElementById("sf-counter-bar");
-  const input = document.getElementById("sf-input");
-  const btnShow = document.getElementById("sf-btn-show");
-  const btnRandom = document.getElementById("sf-btn-random");
-  const card = document.getElementById("sf-card");
-  const cardNum = document.getElementById("sf-card-num");
-  const btnSpeak = document.getElementById("sf-btn-speak");
-  const cardText = document.getElementById("sf-card-text");
-  const paywallBox = document.getElementById("sf-paywall-box");
-  const keyInput = document.getElementById("sf-key-input");
-  const btnActivate = document.getElementById("sf-btn-activate");
-  const keyError = document.getElementById("sf-key-error");
-
-  function updateCounterUI() {
-    if (isUnlocked) {
-      counterBar.classList.add("unlocked");
-      counterBar.innerHTML = "<span>★ ПОЛНЫЙ ДОСТУП АКТИВИРОВАН (211 заданий) ★</span>";
-    } else {
-      counterBar.classList.remove("unlocked");
-      const left = Math.max(0, FREE_LIMIT - usedCount);
-      counterBar.innerHTML = `Бесплатных заданий осталось: <span>${left}</span>`;
-    }
-  }
-
-  // Космические звуки через Web Audio API
-  let audioCtx = null;
-  function getAudioCtx() {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) audioCtx = new AudioContext();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  function playTone(freq, type, duration, delay, vol) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, ctx.currentTime + (delay || 0));
-    gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime + (delay || 0));
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (delay || 0) + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime + (delay || 0));
-    osc.stop(ctx.currentTime + (delay || 0) + duration);
-  }
-
-  function playCommBeep() {
-    playTone(580, "sine", 0.12, 0, 0.07);
-    playTone(880, "sine", 0.16, 0.11, 0.07);
-  }
-
-  function playPrizeFanfare() {
-    playTone(523.25, "triangle", 0.18, 0, 0.1);
-    playTone(659.25, "triangle", 0.18, 0.14, 0.1);
-    playTone(783.99, "triangle", 0.18, 0.28, 0.1);
-    playTone(1046.50, "triangle", 0.45, 0.42, 0.12);
-  }
-
-  function playErrorBeep() {
-    playTone(260, "sawtooth", 0.22, 0, 0.06);
-    playTone(210, "sawtooth", 0.28, 0.18, 0.06);
-  }
-
-  // Словарь ударений и правильного произношения
-  function prepareSpeechText(raw) {
-    let text = raw.replace(/🎁/g, "");
-
-    const replacements = [
-      [/фольги/gi, "фольги́"],
-      [/фольгу/gi, "фольгу́"],
-      [/фольгой/gi, "фольго́й"],
-      [/потом/gi, "пото́м"],
-      [/по-разному/gi, "по ра́зному"],
-      [/по разному/gi, "по ра́зному"],
-      [/крадётся/gi, "крадё́тся"],
-      [/врастопырку/gi, "врастопы́рку"],
-      [/макарена/gi, "макарэ́на"],
-      [/макарену/gi, "макарэ́ну"],
-      [/цаплю/gi, "ца́плю"],
-      [/замедленной/gi, "заме́дленной"],
-      [/кружочка/gi, "кружо́чка"],
-      [/лбами/gi, "лба́ми"],
-      [/щёчки/gi, "щё́чки"],
-      [/щёчек/gi, "щё́чек"],
-      [/щечки/gi, "щё́чки"],
-      [/пузиком/gi, "пу́зиком"],
-      [/пузику/gi, "пу́зику"],
-      [/коленочки/gi, "коле́ночки"],
-      [/легонечко/gi, "лего́нечко"],
-      [/потихоньку/gi, "потихо́ньку"],
-      [/укачивай/gi, "ука́чивай"],
-      [/баю-баюшки-баю/gi, "ба́ю ба́юшки баю́"],
-      [/муа-муа/gi, "муа́ муа́"],
-      [/пиу-пиу/gi, "пи́у пи́у"],
-      [/тыщ-тыщ/gi, "ты́щ ты́щ"],
-      [/шмяк/gi, "шмя́к"],
-      [/кря/gi, "кря́"],
-      [/уааа/gi, "уа́-а-а"],
-      [/уу-а-а-а/gi, "у́-а-а-а"],
-      [/ззыы-зыы/gi, "ззы́-зы́"],
-      [/апчхи/gi, "апчхи́"],
-      [/ананас/gi, "анана́с"],
-      [/страус/gi, "стра́ус"],
-      [/пингвинов/gi, "пингви́нов"],
-      [/пингвина/gi, "пингви́на"],
-      [/единорогу/gi, "единоро́гу"],
-      [/динозавра/gi, "диноза́вра"],
-      [/трусишки/gi, "труси́шки"],
-      [/хлюпанья/gi, "хлю́панья"],
-      [/кряхтеть/gi, "кряхте́ть"],
-      [/кряхтения/gi, "кряхте́ния"],
-      [/полоскуна/gi, "полоскуна́"],
-      [/железяки/gi, "железя́ки"],
-      [/танцовщика/gi, "танцо́вщика"],
-      [/дирижёр/gi, "дирижё́р"],
-      [/дирижер/gi, "дирижё́р"],
-      [/скульптор/gi, "ску́льптор"],
-      [/скульптуру/gi, "ску́льптуру"],
-      [/скульптура/gi, "ску́льптура"],
-      [/экскурсию/gi, "экску́рсию"],
-      [/волшебница/gi, "волше́бница"],
-      [/волшебник/gi, "волше́бник"],
-      [/\b1 минуту\b/gi, "одну́ мину́ту"],
-      [/\b1 минутку\b/gi, "одну́ мину́тку"],
-      [/\b2 минуты\b/gi, "две мину́ты"],
-      [/\b2 минутки\b/gi, "две мину́тки"],
-      [/\b2 метра\b/gi, "два ме́тра"],
-      [/\b2 строчки\b/gi, "две стро́чки"],
-      [/\b2 раза\b/gi, "два ра́за"],
-      [/\b3 раза\b/gi, "три ра́за"],
-      [/\b3 вопроса\b/gi, "три вопро́са"],
-      [/\b3 новости\b/gi, "три но́вости"],
-      [/\b3 способа\b/gi, "три спо́соба"],
-      [/\b3 разных\b/gi, "три ра́зных"],
-      [/\b3-х букв\b/gi, "трёх букв"],
-      [/\b5 раз\b/gi, "пять раз"],
-      [/\b10\b/g, "десяти́"],
-      [/\b30 секунд\b/gi, "три́дцать секу́нд"],
-      [/НЛО/g, "эн эл о"]
-    ];
-
-    for (const [pattern, repl] of replacements) {
-      text = text.replace(pattern, repl);
-    }
-
-    // Убираем КАПС, чтобы синтезатор не читал слова по буквам
-    text = text.replace(/[А-ЯЁ]{3,}/g, (match) => {
-      return match.charAt(0) + match.slice(1).toLowerCase();
+  function playMusic() {
+    bgMusic.play().then(updateMusicUI).catch((err) => {
+      if (err && err.name === "AbortError") return;
+      musicBtn.classList.remove("playing");
+      musicBtn.textContent = "🎵";
+      musicBtn.title = "Музыка недоступна";
     });
-
-    text = text.replace(/!+/g, "! ").replace(/\?+/g, "? ").replace(/\s+/g, " ").trim();
-    return text;
   }
 
-  let bestRussianVoice = null;
-  function loadRussianVoices() {
-    if (!("speechSynthesis" in window)) return;
-    const voices = window.speechSynthesis.getVoices();
-    const ruVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes("ru"));
-    if (ruVoices.length === 0) return;
+  function setMusicVolume(value) {
+    bgMusic.volume = Math.min(1, Math.max(0, value));
+    const pct = Math.round(bgMusic.volume * 100);
+    musicBtn.textContent = pct === 0 ? "🔇" : "🔊";
+    musicBtn.title = `Громкость: ${pct}% (держи дольше — громче)`;
+  }
 
-    const preferredNames = [
-      "svetlana", "dariya", "daria", "google русский", "milena", "katya", "irina", "microsoft", "natural", "online"
-    ];
-    for (const pref of preferredNames) {
-      const found = ruVoices.find(v => v.name.toLowerCase().includes(pref));
-      if (found) {
-        bestRussianVoice = found;
-        return;
-      }
+  function startMusicHold() {
+    musicHoldStart = performance.now();
+    musicAdjusting = false;
+    musicHoldTimer = setTimeout(() => {
+      musicAdjusting = true;
+      musicBtn.classList.add("playing");
+      setMusicVolume(bgMusic.volume);
+      if (navigator.vibrate) navigator.vibrate(15);
+      musicVolumeTimer = setInterval(() => {
+        const held = performance.now() - musicHoldStart;
+        const direction = held >= 1600 ? 1 : -1; // сначала тише, потом громче
+        setMusicVolume(bgMusic.volume + direction * 0.06);
+      }, 110);
+    }, 260);
+  }
+
+  function stopMusicHold() {
+    clearTimeout(musicHoldTimer);
+    clearInterval(musicVolumeTimer);
+    const wasAdjusting = musicAdjusting;
+    musicAdjusting = false;
+    if (wasAdjusting) {
+      try { localStorage.setItem("fk_music_volume", String(bgMusic.volume)); } catch (e) {}
+      updateMusicUI();
+      return;
     }
-    bestRussianVoice = ruVoices[0];
+    if (bgMusic.paused) { playMusic(); } else { bgMusic.pause(); updateMusicUI(); }
+  }
+
+  function cancelMusicHold() {
+    clearTimeout(musicHoldTimer);
+    clearInterval(musicVolumeTimer);
+    musicAdjusting = false;
+    updateMusicUI();
+  }
+
+  function toggleMusic() {
+    if (bgMusic.paused) { playMusic(); } else { bgMusic.pause(); updateMusicUI(); }
+  }
+
+  musicBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startMusicHold(); });
+  musicBtn.addEventListener("pointerup", stopMusicHold);
+  musicBtn.addEventListener("pointerleave", cancelMusicHold);
+  musicBtn.addEventListener("pointercancel", cancelMusicHold);
+  musicBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleMusic(); }
+  });
+
+  bgMusic.addEventListener("play", updateMusicUI);
+  bgMusic.addEventListener("pause", updateMusicUI);
+  bgMusic.addEventListener("error", () => {
+    musicBtn.classList.remove("playing");
+    musicBtn.textContent = "🎵";
+    musicBtn.title = "Музыка недоступна";
+  });
+
+  try {
+    const savedVolume = parseFloat(localStorage.getItem("fk_music_volume"));
+    if (!isNaN(savedVolume)) bgMusic.volume = Math.min(1, Math.max(0, savedVolume));
+  } catch (e) {}
+  updateMusicUI();
+
+  // ==========================================
+  // БАЗА ЗАДАНИЙ (ВСТАВЬТЕ ВАШИ ЗАДАНИЯ ИЗ PDF В ЭТОТ МАССИВ)
+  // Индекс 0 = Задание №1, Индекс 49 = Задание №50, и далее до 379
+  // ==========================================
+  const TASKS = [
+    "Спой оперным голосом любой припев песни",
+    "Поздоровайся со всеми ладошкой, озвучивая по разному звук хлопка",
+    "Изобрази инопланетянина, который очень голоден",
+    "Изобрази обезьянку, которая увидела свою лучшую подругу или друга",
+    "Поздоровайся со всеми кулачками со звуком: Пам, Тыщ, Бах и так далее",
+    "Выбери игрока, встаньте друг против друга. Ты смешно двигаешься, а он всё повторяет",
+    "Устройте эпичную драку в ЗАМЕДЛЕННОЙ съёмке с игроком справа",
+    "Напой любую песню, заменяя слова на «ПИУ-ПИУ»",
+    "Изобрази ЦАПЛЮ, которая постоянно чихает и пытается что-то сказать",
+    "Изобрази, как ты едешь на гоночной машине, объезжая всех игроков!",
+    "Нарисуй смешного котика с закрытыми глазами, как получится",
+    "Всем надуть щёчки! И барабанить по ним, напевая: «Антошка, пойдём копать картошку»",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Отправь трём игрокам воздушные поцелуи, говоря каждому приятные слова",
+    "Всем изображать обезьянок, чесаться и говорить «УААА» одну минуту",
+    "Изобрази профессора, который всё забыл",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Поздоровайся со всеми за руку по-разному",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Станцуй африканский танец, напевая что-то в стиле макарена",
+    "Прохлопай выдуманный ритм по пузику, а остальные пусть повторят",
+    "Прыгай на одной ноге и громко ИКАЙ 5 раз",
+    "Погладь по-разному трёх человек и скажи: «Всё будет ХОРОШО!»",
+    "Спой любой припев песни очень писклявым голосом",
+    "Изобрази большую корону на своей голове, дай всем померить",
+    "Изобрази комарика, который очень сильно наелся",
+    "Изобрази, как крадётся кот, потрись плечиком с ближним, съешь вкусняшку",
+    "Изобрази одноногого пирата, который вдруг стал попугаем",
+    "Присядь 5 раз и каждый раз говори «ПУК» по разному",
+    "Пожми всем руку и каждому сообщи своё имя с разной интонацией",
+    "Ты сидишь в огромном ТОРТЕ!!! Изобрази, как ты из него выпрыгиваешь",
+    "Изобрази привидение, которое когда кашляет, его все видят",
+    "Поздоровайся со всеми двумя ладошками, смешно озвучивай звук хлопка",
+    "Загадай супергероя — кто отгадает, тот делает следующее задание",
+    "Изобрази, как ты идёшь на работу, где тебе много платят",
+    "Изобрази рычание льва, который очень хочет спать",
+    "Изобрази смешного профессора, который путает слова",
+    "Нарисуй смайлики на ногте трём желающим игрокам",
+    "Подмигни трём игрокам по очереди и говори, например: «Ты классный», «Ты супер» и так далее",
+    "Придумай короткий танец — всем желающим повторить",
+    "Придумай себе новое имя и фамилию из названия цветков",
+    "Умеренно тряси ближайшего игрока, пока он поёт припев своей любимой песенки",
+    "Изобрази муху, которая впервые попробовала МЁД",
+    "Изобрази, как бы ты ехал на машине по очень большим кочкам",
+    "Всем изображать макаронину, которая болтается на ветру 1 минуту",
+    "Напиши своё имя и отчество на ладошке и прочти наоборот",
+    "Всем изображать пингвинов, которые здороваются надутым пузиком",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Возьми короткое интервью у соседа справа, как бы в микрофон задай 3 вопроса: «Как прошёл день?..»",
+    "Нарисуй одному желающему на ладошке большой круглый смайлик с пятью глазами",
+    "Расскажи историю, как Страус стал супергероем",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Изобрази смешного великана, который очень хочет в туалет",
+    "Сверни листочек трубочкой и говори громко: «Приём, приём! Сели, встали, молодцы!» — и так 3 раза",
+    "Сочини 3 новости о сегодняшней игре и как диктор в телевизоре озвучь",
+    "Спой в стиле РЭП на выдуманном языке, иногда вставляя русские слова",
+    "Одной рукой в воздухе рисуй большой квадрат, а другой треугольник, и так 3 раза",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Изобрази великана, который уменьшается и потом увеличивается, медленно со звуком, повтори по разному 3 раза",
+    "Пройтись всем желающим по очереди, как модель по подиуму, рекламируя свою одежду как самую дорогую на свете",
+    "Возьмись за большие пальцы ближайшего игрока, теперь это пульт управления космическим кораблём, изображайте, как облетаете планеты 1 минутку",
+    "Маленькие бумажки прилепи себе на щёчки, как веснушки, носить пока сами не отвалятся!",
+    "Порви бумажки, брось вверх и скажи: «С Новым годом!» Кто больше соберёт бумажек, тот и выиграл",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Обменяйся с тремя ближайшими игроками приятными словами, например: «Вы великолепны» — «А вы восхитительны» и так далее",
+    "Сделай шапочку из фольги с антенной, изобрази звонок пришельцам, придумай, что они говорят?",
+    "Посвяти всех желающих в рыцари! Игроки встают на одно колено, а ты воображаемым мечом кладёшь его на одно плечо, потом на другое",
+    "Рисуй в воздухе воображаемой шпагой первую букву твоего имени и говори: «Я ГРОЗА ВСЕХ МОРЕЙ»",
+    "Сделайте снежок из смятой бумаги, это очень горячая КАРТОШКА! Перекидывайте друг другу, пытаясь не уронить и долго не держать в руках, играть 3 минутки",
+    "Всем закрыть глаза, встать на одну ногу, одной рукой чесать голову, а другой попу",
+    "Соедини руки в кольцо на уровне груди, как будто держишь ведро, и лови туда снежки от игроков из смятой бумаги",
+    "Открой книгу на любой странице. После каждого слова говори «КРЯ», читай 2 строчки. Если нет книги — прочти это задание, вставляя каждый раз слово «КРЯ»",
+    "Три игрока встают друг за другом и руками делают волну, поднимают руки то вверх, то вниз",
+    "Показывай всем простые движения, 3 разных варианта, желающие должны повторить",
+    "Придумай и расскажи 3 способа, как можно необычно использовать носок",
+    "Представь, что ты самый умный учёный, расскажи смешно, как работает НЛО-тарелка",
+    "Всем высунуть язык и попробовать достать до кончика носа, у кого получилось, делает следующее задание",
+    "Засмейся как злодей, изобрази, что лопнул от хохота и сдуйся как шарик",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Всем потрястись 1 минуту, как будто вас ударило током, и издавать смешные звуки",
+    "Всем изображать танец ИНДЕЙЦЕВ с КОПЬЁМ у костра, петь букву «Аааа» и хлопать ладошкой по рту",
+    "Всем игрокам: трясти попкой, поднимая то одну ногу, то другую, ходить так 1 минуту",
+    "ВСЕМ игрокам вытянуть губки бантиком, выпучить глаза и, как будто пуская пузыри, изображать рыбок 1 минуту",
+    "Играем в «сломанный телефон»: придумай смешное слово и шепни его соседу. Он передаёт его дальше по цепочке. Какое слово получилось в конце?",
+    "Все встают в круг и начинают кривляться, кто первый засмеялся, приседает 5 раз",
+    "Все садятся на корточки, поднимают руки и так играют в догонялки, кого первого поймаешь, делает следующее задание",
+    "Поцелуйся в обе щёчки в воздухе с тремя игроками и говорите «Муа-Муа»",
+    "Подними две руки вверх и поздоровайся так двумя ладошками с тремя игроками",
+    "У тебя из пальчиков идёт ТОК. Всем скажи: «ЗАМРИ!» По очереди подходи к игрокам, включай и заряжай энергией каждого",
+    "Прочти состав на соке и после каждого слова говори слово «Пись!»",
+    "Смотри в трубу из ладошек. Игроки перед тобой кривляются, говоришь «СТОП!» Выбираешь самого смешного, фотографируешь",
+    "У тебя в руках горячее солнце. Подними его и передавай дальше, издавая разные звуки",
+    "Ты дрожащее желе! Игроки должны тебя обездвижить прямыми ладошками",
+    "Вдруг все попали в космос и кругом невесомость! Все медленно парят и отталкиваются друг от друга 1 минуту",
+    "Изобрази, что печатаешь на компьютере. Игрок слева должен озвучивать, что ты там понаписал",
+    "На одном листе все рисуют по смешной мордочке и ставят свою подпись",
+    "Закрой глаза. Кто-то из игроков говорит звук «Апчхи!» Отгадай, кто это был",
+    "Всем надуть щёчки! И по очереди лопать ладошками",
+    "Все закрывают глаза, ты незаметно дотрагиваешься до одного из игроков. Все должны отгадать, до кого ты дотронулся",
+    "Изобрази БОЛЬШУЮ ГОРИЛЛУ, которая ходит врастопырку и бьёт себя ладошками в грудь: «Уу-а а-а»",
+    "Отвернись от всех, игроки позади тебя делают разные позы, говори «СТОП!», выбери троих и сдвинь их друг к другу, сфотографируй их",
+    "Ты стоишь перед невидимой стеной, изобрази это ладошками, игроки с другой стороны тоже это изображают, через минуту она тает!",
+    "Игроки быстро принимают разные смешные позы! Говори «ЗАМРИ!» Сфотографируй самых смешных",
+    "Ты ДИРИЖЁР! Каждый игрок придумывает себе звук из 3-х букв, на кого покажешь пальцем, тот его поёт",
+    "Выбери двух игроков, сядьте на корточки. Вы УЛИТКИ, кто медленней пройдёт 2 метра, тот выиграл!",
+    "Кругом лава! Только там, где ты стоишь — твёрдый остров. Ты должен всех обнять, только так всех спасёшь!",
+    "Вы все вдруг оказались на Балу, в бальных платьях, молча танцуете и кривляетесь, кто засмеётся, тот начинает кружиться 5 раз",
+    "Изобрази большую ШЛЯПУ на своей голове, дай всем померить",
+    "Нарисуй трём игрокам на ладошке по сердечку",
+    "Все делают звук дождя, ветра, грома, но очень очень тихо, шёпотом",
+    "Поиграйте в ЭХО 1 минуту. Говоришь слово — игроки повторяют тише и тише и совсем тихо",
+    "Изобрази ТЮЛЕНЯ, который очень хочет спать",
+    "Изобрази робота-танцовщика, у которого скрипят все его железяки",
+    "Возьми ещё одно задание и спрячь у себя в одежде, кто отгадает, где лежит, тот и делает!",
+    "Нарисуй котика, как умеешь, подари тому, у кого есть котик",
+    "Присядь 5 раз и каждый раз издавай разные звуки кряхтения",
+    "Загадай животное, запиши на листочке, кто отгадает, того обними",
+    "Потрись с тремя ближайшими игроками спинкой, приговаривая: «Ой, как хорошо!»",
+    "Ты открыл новый вид животного! Дай ему смешное название!",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Изобрази смешно Бабу-Ягу на скейте",
+    "Изобрази пирата, который нашёл своё сокровище и купается в нём",
+    "Кто дольше простоит на одной ноге с закрытыми глазами, выполняет следующее задание",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Нарисуй носом в воздухе крупно слово — название мультика, кто отгадал, тому пожми руку",
+    "Ты русалка, изобрази смешно, как ты сбрасываешь хвост и отрастают ноги, и ты выбираешься из моря на сушу",
+    "Изобрази рок-гитариста, пой в стиле рок на выдуманном языке",
+    "Изобрази животное, а остальные пусть отгадают",
+    "Сделай из фольги себе эльфийские ушки и придумай магический жест",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Изобрази ЕНОТА-полоскуна, который всё стирает, придумай ему смешное имя",
+    "ВСЕ встаньте друг за другом и ЧЕШИТЕ друг другу СПИНКИ! 2 минутки",
+    "Придумай смешной голос единорогу, поговори так с кем-нибудь",
+    "Изобрази смешно игру на барабанах, барабань не сильно по спинке ближайших игроков",
+    "Попрыгай как лягушка 3 раза и говори на каждый прыжок «ШМЯК!»",
+    "Поговори на выдуманном иностранном языке и потом смешно переведи!",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Придумай название новому празднику, в честь кого бы он был?",
+    "Изобрази, как бы ты ехал на самой медленной машине",
+    "Сделай варежку из фольги, поздоровайся ею с пятью игроками",
+    "Прыгай на месте и считай до 10 очень писклявым голосом",
+    "Изобрази смешно самого сердитого человека, который сердится на свой палец",
+    "Сделай трусишки из фольги поверх одежды, разрекламируй их, присядь 3 раза",
+    "Изобрази дракона, который не выспался",
+    "Сделай сапог из фольги и мячик, отбей его 3 раза подряд вверх",
+    "Намотай на прядь волос фольгу, как дреды, так и ходи",
+    "Проморгай глазами столько раз, сколько хочешь обняться, обнимись",
+    "Пройдись как по подиуму на носочках, изображая, что у тебя самые крутые туфли",
+    "Расскажи смешную историю про невидимого друга",
+    "Расскажи смешную историю: почему тапок сбежал из шкафа?",
+    "Сделай большой бант из бумаги или фольги и прикрепи его на макушку",
+    "Сделай вид, что читаешь мысли игрока рядом, озвучь, о чём он как бы думает?",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Объясни соседу слева, почему ему нужно покрасить волосы в оранжевый цвет",
+    "Загадай фрукт, напиши пальцем на спине у ближайшего игрока, пусть отгадает",
+    "Изобрази динозавра, придумай смешной звук, который он издаёт, всем повторить",
+    "Стучи легонечко кулачками по спине ближайшему игроку, а он должен громко петь разные буквы",
+    "Покажи, как ты целуешь большую лягушку в воздухе, смешно",
+    "Придумай своё простое приветствие руками и поприветствуй так трёх игроков",
+    "Изобрази пингвина и поздоровайся со всеми желающими пузиком",
+    "Представь, что ты смешная статуя, замри на 30 секунд",
+    "Всем спеть писклявым хором припев «В лесу родилась ёлочка»",
+    "Нарисуй на весь лист каляку-маляку, пририсуй глаза и хвостик! Поздравляю! Ты открыл новое животное! Как назовёшь?",
+    "Всем взяться за руки. Запускай ВОЛНУ руками, остальные её продолжают, так 2 минутки",
+    "Танцуй танец самой смешной кобры, шипя и извиваясь",
+    "Ты космонавт на луне, станцуй свой любимый танец медленно 1 минуту",
+    "Придумай смешное название для сказки, например: «Весёлая сосиска»... твой вариант",
+    "С тремя игроками поздоровайся носиками по разному, легонечко",
+    "Сделай корону из фольги, отвернись от всех и кинь её, кто поймает, тот и носит её",
+    "Сфотографируй всех на телефон 3 раза, на каждый щелчок говорите «АНАНАС»",
+    "Подними руку вверх, соедини все пальчики, это клюв! Всё! Теперь ты СТРАУС, всех почеши так по голове",
+    "Завари воображаемый чай, налей всем в чашечки ладошки, всем как бы пить с громким звуком хлюпанья",
+    "Всем сесть на корточки и, двигаясь по кругу, смешно кряхтеть, пройти так 3 кружочка",
+    "Завяжи глаза шарфиком, покрутись 3 раза, первого, кого поймаешь, делает следующее задание",
+    "Возьми ещё одно задание, спрячь у себя в одежде, тот, кто отгадает, где лежит задание, тот и выполняет",
+    "Ты диджей, играй на воображаемом столе, пой что то вроде «тыщ-тыщ, на-на», все поднимают руки и танцуют так 1 минуту",
+    "Слепи длинные КОГТИ из фольги себе на одну руку, почеши всем желающим спинку",
+    "Сверни листочек трубочкой и говори громко: «Всем внимание, срочное сообщение, танцуем макарену 1 минуту»",
+    "Ты ведёшь репортаж с этой игры! Зажми нос и задавай смешные вопросы игрокам. Например: «Как ваше настроение?» и так далее",
+    "У игроков спроси: «ЧТО МНЕ СЕЙЧАС СДЕЛАТЬ?» Выбери самое интересное задание и сделай!",
+    "Возьми на коленочки самого маленького игрока, укачивай его, всем петь шёпотом «БАЮ-БАЮШКИ БАЮ» 1 минуту",
+    "Нажимай легонечко пальцем на нос игрокам и придумывай разные звуки касания: «пик», «пук», «дзынь» и так далее",
+    "Выбрать игрока, соединиться лбами и произносить звук «Ззыы-Зыы» 1 минуту",
+    "Потереться с тремя игроками спинками, приговаривая: «ХОРОШО, ОЙ КАК ХОРОШО!»",
+    "Всем игрокам: расставить широко ноги и присесть наполовину, поднять руки и боком ходить по кругу, изображая КРАБИКОВ 1 минуту",
+    "Каждого желающего игрока необычно сфотографируй на телефон, говори: «КРИВЛЯЙСЯ!» и фоткай!",
+    "ВСЕ игроки становятся плечом к плечу, возьмите друг друга за плечи и раскачивайтесь в разные стороны, завывая как ВОЛКИ в лесу 1 минутку",
+    "ВСЕ игроки делают башню из ладошек, складывая их друг на друга, и говорите: «МЫ КРУТЫЕ! Ура!»",
+    "Выбери одного игрока, он что-то рассказывает без звука, а ты зажми нос и смешно озвучивай его",
+    "Ты скульптор! Составь из трёх игроков скульптуру, игроки должны тебя слушаться и вставать в те позы, которые ты показываешь, потом сфотографировать с разных ракурсов",
+    "На маленьком листе напиши имя героя из мультика и прикрепи игроку справа на лоб. Пусть отгадает, отвечать на вопрос только «ДА» или «НЕТ»",
+    "Выбери трёх игроков, они должны взяться за руки и перепутаться, а тебе предстоит их распутать!",
+    "Ты новогодняя ёлка, игрокам надо срочно нарядить тебя предметами, которые находятся рядом",
+    "Проведи смешную экскурсию по тому, что тебя окружает, например: кто-то из участников великая скульптура, кто-то знаменитый портрет",
+    "Ты настоящий волшебник или волшебница, взмахом руки и любого заклинания преврати каждого по очереди в разных смешных существ и животных",
+    "Изобрази кота, который пытается влезть в слишком маленькую коробку",
+    "Покажи, как ты крадёшься ночью к холодильнику, чтобы никто не услышал",
+    "Изобрази робота, у которого прямо посреди танца садится батарейка",
+    "Покажи, как чихает очень стеснительный слон",
+    "Изобрази будильник, который звонит утром, а его пытаются выключить",
+    "Покажи хамелеона, который случайно зашёл в магазин обоев",
+    "Изобрази супергероя, чья единственная суперсила — идеально завязывать шнурки",
+    "Покажи, как пингвин впервые увидел эскалатор в торговом центре",
+    "Изобрази повара, который пытается поймать убегающую сосиску",
+    "Покажи, как ведёт себя телефон, когда у него остался 1% заряда",
+    "Изобрази ленивца, который очень опаздывает на важную встречу",
+    "Покажи, как ты идёшь босиком по раскалённому песку на пляже",
+    "Изобрази попугая, который подслушал секретный разговор и пытается его пересказать",
+    "Покажи, как космонавт пытается съесть летающий в невесомости пельмень",
+    "Изобрази дирижёра, которому на нос села назойливая оса",
+    "Покажи, как осьминог пытается одновременно надеть восемь носков",
+    "Изобрази деда Мороза, который застрял в дымоходе и делает вид, что так и задумано",
+    "Покажи, как кенгуру проверяет, что у него лежит в сумке",
+    "Изобрази фокусника, у которого из шляпы вместо кролика вылезла огромная анаконда",
+    "Покажи, как человек пытается не чихнуть в полной тишине в библиотеке",
+    "Изобрази чайник, который вот-вот закипит и засвистит",
+    "Покажи, как белка прячет орехи так, чтобы даже сама потом не нашла",
+    "Изобрази модельного фотографа, который снимает очень капризного хомяка",
+    "Покажи, как ты открываешь невидимую банку с очень тугой крышкой",
+    "Изобрази пришельца, который впервые пробует кислый лимон",
+    "Расскажи о своём сегодняшнем дне так, будто ты спортивный комментатор на финале чемпионата мира",
+    "Поздоровайся со всеми игроками как строгий охранник элитного клуба",
+    "Произнеси тост за дружбу голосом злодея из мультфильма",
+    "Озвучь мысли самого тихого игрока в комнате так, будто он великий философ",
+    "Спой любую детскую песенку так, будто это грустный романс о неразделённой любви",
+    "Поговори 30 секунд с любым предметом в комнате так, будто вы старые друзья",
+    "Изобрази переводчика с «кошачьего» языка: скажи «мяу», а затем торжественно переведи целую речь",
+    "Прочитай состав любого предмета или этикетки рядом так, будто это секретное заклинание",
+    "Сделай три комплимента соседу слева, вставляя после каждого слова звук «ХРЮ»",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Изобрази голосового помощника, который неправильно понимает все просьбы игроков",
+    "Расскажи сказку про Колобка за 20 секунд на максимальной скорости",
+    "Озвучь, о чём прямо сейчас думает твоя левая пятка",
+    "Сыграй на воображаемой балалайке и спой частушку про кого-то из игроков",
+    "Изобрази радиоведущего, который в прямом эфире засыпает прямо у микрофона",
+    "Скажи фразу «Я самый серьёзный человек в этой комнате» пять раз подряд, не улыбнувшись",
+    "Изобрази битбокс в течение 20 секунд, используя только звуки животных",
+    "Позвони по воображаемому телефону в службу доставки пиццы и закажи пиццу с носками и зефиром",
+    "Озвучь, как скрипит старый шкаф, когда его открывают в фильме ужасов",
+    "Похвали любого игрока голосом восторженного футбольного фаната",
+    "Изобрази, как разговаривают два утюга, когда хозяева ушли из дома",
+    "Промяукай мелодию известной песни так, чтобы остальные её угадали",
+    "Расскажи анекдот или смешную историю так, будто ты ужасно замёрз и стучишь зубами",
+    "Изобрази аукциониста, который продаёт обычную салфетку за миллион долларов",
+    "Поговори с соседом справа так, будто вы оба находитесь под водой и пускаете пузыри",
+    "Изобрази навигатор в машине, который обиделся на водителя за то, что тот свернул не туда",
+    "Встаньте втроём плечом к плечу: вы — трёхглавый Змей Горыныч. Ответьте по одному слову на вопрос «Что мы будем есть на ужин?»",
+    "Выбери игрока. Вы — сиамские близнецы, сросшиеся плечами. Пройдите вместе по комнате и пожмите кому-нибудь руку",
+    "Устрой с игроком напротив дуэль взглядов: кто первый моргнёт, говорит «Я картошка!»",
+    "Собери команду из трёх человек и изобразите вместе работающую стиральную машину в режиме отжима",
+    "Выбери напарника: ты — руки, он — тело. Поправь ему причёску и поаплодируй его руками",
+    "Придумай секретное рукопожатие из 4 движений и научи ему соседа справа",
+    "Выбери двух игроков и выстрой из них живую скульптуру «Утро понедельника»",
+    "Встаньте в круг и по очереди передавайте друг другу воображаемый очень тяжёлый и хрупкий арбуз",
+    "Поиграй с соседом слева в «камень, ножницы, бумага» до двух побед — проигравший делает 3 приседания",
+    "Выбери игрока и проведите показательный бой на воображаемых лазерных мечах со звуками «Вжух вжух!»",
+    "Сделайте всей компанией общую фотографию, где у всех максимально удивлённые лица",
+    "Выбери трёх игроков: они — твоя подтанцовка. Станцуйте 30 секунд под воображаемую музыку",
+    "Передай по кругу улыбку: ты улыбаешься соседу, он «снимает» улыбку рукой с лица и надевает на себя",
+    "Выбери игрока и изобразите с ним встречу двух давних друзей в замедленной съёмке с обнимашками",
+    "Построй «мостик» из ладошек с двумя игроками, а третий пусть пройдёт под ним как паровозик",
+    "Вся компания хором должна сказать одну фразу по твоему сигналу: «Мы любим пельмени!»",
+    "Выбери игрока: вы — зеркало. Он показывает три смешные рожицы, а ты повторяешь с точностью до миллиметра",
+    "Сделайте всей компанией «живую открытку» на тему «Мы на необитаемом острове»",
+    "Устрой с игроком слева соревнование: кто дольше продержит серьёзное лицо, пока остальные смешат",
+    "Выбери двух игроков: вы — экипаж подводной лодки, которая наткнулась на гигантского кальмара",
+    "Придумай девиз вашей компании на сегодняшний вечер и прокричите его все вместе",
+    "Выбери игрока и изобразите вдвоём одного большого кентавра",
+    "По очереди с соседом назовите 5 вещей, которые ни в коем случае нельзя брать в космос",
+    "Станцуй танец, в котором двигаются только твои брови и плечи",
+    "Изобрази танец человека, которому за шиворот упал кубик льда",
+    "Покажи, как танцует фламинго на одной ноге под зажигательную музыку",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Пройдись по комнате так, будто пол залит суперклеем и каждый шаг даётся с трудом",
+    "Станцуй «Лунную походку» Майкла Джексона так, как ты её себе представляешь",
+    "Изобрази балерину, которая случайно надела огромные резиновые сапоги",
+    "Станцуй зажигательный танец сидя на стуле, используя только руки и мимику",
+    "Покажи, как ты уворачиваешься от летящих в тебя воображаемых пирогов в стиле фильма «Матрица»",
+    "Изобрази танец счастливого пингвина, который нашёл целое ведро рыбы",
+    "Пройди по комнате как секретный агент, перешагивая через невидимые лазерные лучи",
+    "Станцуй так, будто на тебя смотрят тысячи фанатов на огромном стадионе",
+    "Изобрази танец зомби, который попал на весёлую дискотеку",
+    "Покажи, как ты крутишь невидимый обруч на талии, а потом на шее",
+    "Станцуй танец, изображая по очереди: чайник, вентилятор и миксер",
+    "Пройдись по комнате на пятках, изображая важного гуся",
+    "Изобрази танец медведя, который чешет спинку о сосну",
+    "Станцуй победный танец человека, который только что выиграл в лотерею",
+    "Покажи, как ты балансируешь на узком канате над пропастью",
+    "Изобрази танец марионетки, за ниточки которой дёргает неумелый кукловод",
+    "Станцуй медленный танец с воображаемой шваброй",
+    "Покажи, как ты прыгаешь по невидимым кочкам через болото",
+    "Изобрази танец дикого племени, вызывающего дождь из конфет",
+    "Станцуй так, будто твои руки и ноги живут совершенно отдельной друг от друга жизнью",
+    "Пройди по комнате, изображая важного пингвина дворецкого с подносом",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Сделай финальную суперзвёздную позу и замри в ней на 10 секунд, пока все аплодируют",
+    "Возьми любой предмет со стола и сними для него 15-секундную телерекламу",
+    "Сделай себе модные очки из салфетки или бумажки и носи их до следующего своего хода",
+    "Нарисуй на листочке автопортрет за 15 секунд, держа карандаш в кулаке",
+    "Удержи на тыльной стороне ладони бумажку или салфетку и пройди 5 шагов",
+    "Сделай из салфетки или бумажки «усы» и походи с ними с максимально важным видом",
+    "Загадай любой предмет в комнате, а остальные пусть угадают его за 5 вопросов «да/нет»",
+    "Нарисуй с закрытыми глазами домик с трубой и дымом",
+    "Попробуй произнести любую скороговорку 3 раза подряд без ошибок",
+    "Назови 5 слов на букву «К» за 7 секунд",
+    "Сделай из бумажки самолётик и запусти его так, чтобы он пролетел через всю комнату",
+    "Попробуй дотронуться языком до подбородка — если не вышло, сделай смешную рожицу",
+    "Нарисуй в воздухе носом цифру 8, а затем первую букву своей фамилии",
+    "Сделай из фольги или салфетки «микрофон» и возьми интервью у самого весёлого игрока",
+    "Попробуй похлопать себя одной рукой по макушке, а другой гладить живот по кругу",
+    "Назови за 10 секунд пять блюд, которые можно приготовить из картошки",
+    "Придумай новое название для обычной ложки и объясни, почему оно лучше",
+    "Сделай 5 шагов спиной вперёд с закрытыми глазами до указанной игроками точки",
+    "Покажи фокус с «исчезновением» монетки или маленькой бумажки",
+    "Нарисуй на ладошке или листочке «смайлик настроение» сегодняшнего вечера",
+    "Попробуй сказать слово «синхрофазотрон» задом наперёд или максимально быстро 3 раза",
+    "Изобрази, как ты ешь огромный невидимый бургер, который постоянно разваливается",
+    "Положи на голову книгу или блокнот и пройди с ней по комнате как королева",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Придумай смешное оправдание, почему ты опоздал на вылет космической ракеты",
+    "Назови три суперспособности, которые абсолютно бесполезны в обычной жизни",
+    "Придумай новый закон для вашей компании на ближайшие 15 минут (например, все говорят «мяу» в конце фразы)",
+    "Объясни за 20 секунд инопланетянину, зачем людям нужны носки",
+    "Придумай смешное название для музыкальной группы, состоящей из всех игроков в комнате",
+    "Придумай три необычных способа использования обычного ведра",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Представь, что ты мэр города. Издай свой первый самый весёлый указ",
+    "Объясни, почему коты на самом деле тайно управляют планетой",
+    "Придумай рецепт самого странного, но «полезного» коктейля из того, что видишь вокруг",
+    "Расскажи историю о том, как холодильник ночью ходит в гости к микроволновке",
+    "Представь, что ты продаёшь невидимую шапку невидимку. Убеди игроков её купить",
+    "Придумай новое слово и объясни, что оно означает",
+    "Расскажи прогноз погоды на завтра в стиле сказочного волшебника",
+    "Придумай три правила этикета для вежливых динозавров",
+    "Объясни соседу справа, почему именно он должен стать президентом клуба любителей пиццы",
+    "Придумай смешное название для нового вида мороженого",
+    "Расскажи, что снится твоим тапочкам, пока ты спишь",
+    "Опиши любого игрока в комнате тремя прилагательными так, чтобы все угадали, о ком речь",
+    "Придумай финальный титр для фильма о сегодняшнем вечере",
+    "Сделай «ласточку» на одной ноге и продержись 10 секунд",
+    "Сделай 5 приседаний, на каждом выкрикивая название любого фрукта",
+    "Пройди гусиным шагом от одного края комнаты до другого",
+    "Сделай 5 наклонов вперёд, стараясь достать ладонями до пола",
+    "Постой в планке 15 секунд, рассказывая при этом стихотворение",
+    "Сделай «мельницу» руками: 10 кругов вперёд и 10 назад максимально быстро",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Попрыгай на левой ноге 7 раз, а затем на правой 7 раз",
+    "Изобрази боксёра: сделай «бой с тенью» в течение 20 секунд",
+    "Сделай 5 выпадов вперёд, на каждом отдавая честь как капитан корабля",
+    "Покрути головой и плечами, изображая разминку олимпийского чемпиона перед стартом",
+    "Сядь на корточки и подпрыгни вверх как пружинка 5 раз",
+    "Пройди на носочках по прямой линии, не сойдя с неё ни на сантиметр",
+    "Сделай 10 прыжков «звёздочкой» (ноги врозь — хлопок над головой)",
+    "Изобрази штангиста, который поднимает невероятно тяжёлую штангу весом в 500 кг",
+    "Изобрази бегуна на стометровке в замедленной съёмке перед самым финишем",
+    "Сделай 5 приседаний с руками за головой",
+    "Пройдись по комнате боком как краб, щёлкая «клешнями»",
+    "Сделай глубокий вдох, задержи дыхание на 10 секунд и выдохни со звуком сдувающегося шарика",
+    "Скажи каждому игроку в комнате по одному искреннему комплименту",
+    "Обними трёх игроков, которым, по твоему мнению, сейчас больше всего нужны обнимашки",
+    "Пожми руку каждому игроку и пожелай ему что нибудь классное на следующую неделю",
+    "Назови 3 качества, за которые ты ценишь игрока слева от тебя",
+    "Скажи «Спасибо за крутой вечер!» на трёх разных языках (можно на выдуманном)",
+    "Подари воображаемый букет цветов самому улыбчивому игроку",
+    "Погладь по плечу соседа справа и скажи: «У тебя всё получится!»",
+    "УРА! ПОЛУЧИ ПОДАРОК!",
+    "Назови самое яркое воспоминание, связанное с кем то из присутствующих",
+    "Пожелайте всей компанией друг другу удачи, громко хлопнув в ладоши один раз",
+    "Придумай для игрока напротив титул (например, «Повелитель хорошего настроения»)",
+    "Сделай сердечко руками и покажи его каждому игроку в комнате",
+    "Расскажи, за что ты благодарен сегодняшнему дню",
+    "Назначь одного из игроков «Главным диджеем вечера» и поаплодируй ему",
+    "Пожелай всем сладких снов голосом доброго сказочника",
+    "Устрой мини-салют: подбрось вверх салфетки или похлопай в ладоши как фейерверк",
+    "Скажи три приятных слова самому себе вслух",
+    "Сделай групповое селфи со всеми игроками так, чтобы все влезли в кадр",
+    "Помаши всем рукой так, будто улетаешь на космическом корабле на Марс",
+    "Назови одну вещь, которую ты обязательно сделаешь на следующей неделе для радости",
+    "Проведи церемонию вручения воображаемого «Оскара» за лучшую актёрскую игру этого вечера",
+  ];
+
+
+  // ==========================================
+  // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+  // ==========================================
+  let isUnlocked = localStorage.getItem("fk_unlocked") === "true";
+  let currentTaskIndex = null;
+  let usedIndices = new Set();
+  let usedFreeTasks = new Set();
+  try {
+    const savedUsed = JSON.parse(localStorage.getItem("fk_used_free") || "[]");
+    if (Array.isArray(savedUsed)) {
+      usedFreeTasks = new Set(
+        savedUsed.filter(n => Number.isInteger(n) && n >= 1 && n <= FREE_LIMIT)
+      );
+    }
+  } catch (e) {
+    usedFreeTasks = new Set();
+  }
+
+  function saveUsedFreeTasks() {
+    try {
+      localStorage.setItem("fk_used_free", JSON.stringify(Array.from(usedFreeTasks)));
+    } catch (e) { /* приватный режим — просто не сохраняем */ }
+  }
+
+  // DOM Элементы
+  const neonOrb = document.getElementById("neonOrb");
+  const orbNumber = document.getElementById("orbNumber");
+  const orbLabel = document.getElementById("orbLabel");
+  const orbNumberInput = document.getElementById("orbNumberInput");
+  const orbConfirmBtn = document.getElementById("orbConfirmBtn");
+  const orbCancelBtn = document.getElementById("orbCancelBtn");
+  const holdProgress = document.getElementById("holdProgress");
+
+  const taskBadge = document.getElementById("taskBadge");
+  const taskText = document.getElementById("taskText");
+  const taskCard = document.querySelector(".task-card");
+  const paywallBox = document.getElementById("paywallBox");
+  const offerBox = document.getElementById("offerBox");
+  const lockedNumDisplay = document.getElementById("lockedNumDisplay");
+  const deckCounter = document.getElementById("deckCounter");
+  const freeCounter = document.getElementById("freeCounter");
+  const accessStatus = document.getElementById("accessStatus");
+
+  const speakBtn = document.getElementById("speakBtn");
+  const speakIcon = document.getElementById("speakIcon");
+  const speakLabel = document.getElementById("speakLabel");
+  let autoVoiceEnabled = localStorage.getItem("fk_auto_voice") !== "false";
+
+  function updateVoiceButton() {
+    speakBtn.classList.toggle("active-voice", autoVoiceEnabled);
+    if (speakBtn.classList.contains("speaking")) return;
+    speakIcon.textContent = autoVoiceEnabled ? "🔊" : "🔇";
+    speakLabel.textContent = "Озвучка";
+    speakBtn.title = autoVoiceEnabled ? "Озвучка включена (нажми, чтобы выключить)" : "Озвучка выключена (нажми, чтобы включить)";
+  }
+
+  // Модальные окна
+  const rulesModal = document.getElementById("rulesModal");
+  const keyModal = document.getElementById("keyModal");
+  const accessKeyInput = document.getElementById("accessKeyInput");
+  const keyMsg = document.getElementById("keyMsg");
+
+  // Обновление UI статуса доступа
+  function updateAccessUI() {
+    if (isUnlocked) {
+      accessStatus.textContent = "PRO: все 379 заданий открыты";
+      accessStatus.classList.add("pro");
+      deckCounter.textContent = `Все ${TASKS.length} заданий открыты`;
+      freeCounter.textContent = "🎟 Бесплатные задания больше не нужны";
+      document.getElementById("openKeyBtn").classList.add("key-active");
+      document.getElementById("openKeyBtn").textContent = "👑 PRO";
+      orbNumberInput.max = TASKS.length;
+    } else {
+      accessStatus.textContent = `Бесплатно: ${FREE_LIMIT} заданий`;
+      accessStatus.classList.remove("pro");
+      deckCounter.textContent = `Бесплатно: 1–${FREE_LIMIT} из ${TASKS.length}`;
+      freeCounter.textContent = `🎟 Израсходовано бесплатных: ${usedFreeTasks.size} из ${FREE_LIMIT}`;
+      orbNumberInput.max = TASKS.length;
+    }
+  }
+
+  // ==========================================
+  // ОЗВУЧКА ТЕКСТА (Web Speech API)
+  // ==========================================
+  function stopSpeech() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    speakBtn.classList.remove("speaking");
+    updateVoiceButton();
+  }
+
+  let cachedVoices = [];
+
+  function refreshVoices() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    } catch (e) {
+      cachedVoices = [];
+    }
+  }
+
+  // Чем выше оценка — тем приятнее и «человечнее» голос
+  function scoreRussianVoice(v) {
+    const name = (v.name || "").toLowerCase();
+    const lang = (v.lang || "").toLowerCase();
+    if (!lang.startsWith("ru")) return -1;
+
+    let score = 10;
+    if (/google/.test(name)) score += 200; // сначала гугловский голос
+    if (/natural|neural|premium|enhanced/.test(name)) score += 100; // нейроголоса
+    if (/yandex|alena|alyona|milena|irina|svetlana|dariya|katya|tatyana|vera/.test(name)) score += 50;
+    if (/online/.test(name)) score += 30;
+    if (v.localService === false) score += 15;
+    if (/compact|espeak/.test(name)) score -= 40; // роботизированные голоса — в конец
+    return score;
+  }
+
+  function pickBestRussianVoice() {
+    let voices = cachedVoices;
+    if (!voices.length && "speechSynthesis" in window) {
+      voices = window.speechSynthesis.getVoices() || [];
+    }
+    const ru = voices.filter(v => (v.lang || "").toLowerCase().startsWith("ru"));
+    if (!ru.length) return null;
+    return ru.slice().sort((a, b) => scoreRussianVoice(b) - scoreRussianVoice(a))[0];
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    stopSpeech();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ru-RU";
+    utterance.rate = 0.95;   // спокойный, естественный темп
+    utterance.pitch = 1;     // без искусственных искажений
+    utterance.volume = 1;
+
+    const voice = pickBestRussianVoice();
+    if (voice) {
+      utterance.voice = voice;
+      if (voice.lang) utterance.lang = voice.lang;
+    }
+
+    utterance.onstart = () => {
+      speakBtn.classList.add("speaking");
+      speakIcon.textContent = "⏹";
+      speakLabel.textContent = "Стоп";
+      speakBtn.title = "Нажми, чтобы остановить озвучку";
+    };
+
+    utterance.onend = () => stopSpeech();
+    utterance.onerror = () => stopSpeech();
+
+    window.speechSynthesis.speak(utterance);
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
   }
 
   if ("speechSynthesis" in window) {
-    loadRussianVoices();
-    window.speechSynthesis.onvoiceschanged = loadRussianVoices;
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
 
-  function speakTask(rawText) {
-    if (!("speechSynthesis" in window) || !rawText) return;
-    window.speechSynthesis.cancel();
-    if (!bestRussianVoice) loadRussianVoices();
-
-    const prepared = prepareSpeechText(rawText);
-    const sentences = prepared.match(/[^.!?]+[.!?]*/g) || [prepared];
-
-    sentences.forEach((sentence) => {
-      const clean = sentence.trim();
-      if (!clean) return;
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = "ru-RU";
-      if (bestRussianVoice) utter.voice = bestRussianVoice;
-      utter.rate = 0.96;
-      utter.pitch = 1.04;
-      window.speechSynthesis.speak(utter);
-    });
-  }
-
-  function triggerCardAnimation() {
-    card.classList.remove("sf-animate");
-    void card.offsetWidth;
-    card.classList.add("sf-animate");
-  }
-
-  function showPaywall(attemptedNum) {
-    pendingTaskNum = attemptedNum;
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    playErrorBeep();
-    triggerCardAnimation();
-
-    card.classList.remove("sf-prize");
-    card.classList.add("sf-paywall");
-    cardNum.textContent = "ДОСТУП ОГРАНИЧЕН • 30-Е ЗАДАНИЕ";
-    btnSpeak.classList.add("sf-hidden");
-    cardText.classList.add("sf-hidden");
-    paywallBox.classList.remove("sf-hidden");
-    keyError.textContent = "";
-  }
-
-  function renderTask(n, countThisAttempt) {
-    card.classList.remove("sf-prize", "sf-paywall");
-    paywallBox.classList.add("sf-hidden");
-    cardText.classList.remove("sf-hidden", "sf-placeholder-text");
-    cardText.classList.add("sf-card-text");
-    triggerCardAnimation();
-
-    if (isNaN(n) || n < 1 || n > 211) {
-      playErrorBeep();
-      cardNum.textContent = "ОШИБКА КООРДИНАТ";
-      btnSpeak.classList.add("sf-hidden");
-      cardText.textContent = "Введи число от 1 до 211!";
-      speakTask("Введи число от одного до двухсот одиннадцати!");
+  speakBtn.addEventListener("click", () => {
+    // если сейчас говорит — просто останавливаем
+    if (speakBtn.classList.contains("speaking")) {
+      stopSpeech();
       return;
     }
 
-    if (!tasks[n]) {
-      playCommBeep();
-      cardNum.textContent = "ПУСТОЙ СЕКТОР №" + n;
-      btnSpeak.classList.add("sf-hidden");
-      cardText.textContent = "Этот номер свободен! Загадай другое число.";
-      speakTask("Этот номер свободен! Загадай другое число.");
+    // иначе переключаем автоозвучку: вкл (сразу читает) / выкл
+    autoVoiceEnabled = !autoVoiceEnabled;
+    try { localStorage.setItem("fk_auto_voice", String(autoVoiceEnabled)); } catch (e) {}
+
+    if (!autoVoiceEnabled) {
+      stopSpeech();
       return;
     }
 
-    if (countThisAttempt && !isUnlocked) {
-      usedCount += 1;
-      localStorage.setItem(STORAGE_COUNT_KEY, String(usedCount));
-      updateCounterUI();
+    updateVoiceButton();
+    const textToRead = paywallBox.style.display === "flex"
+      ? `Задание номер ${lockedNumDisplay.textContent} закрыто. Введи ключ доступа, чтобы открыть все задания.`
+      : taskText.textContent.trim();
+    speakText(textToRead);
+  });
+
+  // ==========================================
+  // ПОКАЗ ЗАДАНИЯ ПО НОМЕРУ (1..379)
+  // ==========================================
+  function showTaskByNumber(num) {
+    stopSpeech();
+    const cleanNum = Math.max(1, Math.min(TASKS.length, parseInt(num, 10) || 1));
+    currentTaskIndex = cleanNum - 1;
+
+    orbNumber.textContent = cleanNum;
+    orbLabel.textContent = "Фант";
+
+    if (!isUnlocked && cleanNum > FREE_LIMIT) {
+      taskBadge.textContent = `🔒 ${cleanNum}`;
+      taskBadge.classList.add("locked");
+      taskBadge.classList.remove("gift");
+      taskCard.classList.remove("gift");
+      taskText.style.display = "none";
+      paywallBox.style.display = "flex";
+      offerBox.style.display = "none";
+      lockedNumDisplay.textContent = cleanNum;
+      if (autoVoiceEnabled) {
+        speakText(`Задание номер ${cleanNum} закрыто. Введи ключ доступа, чтобы открыть все задания.`);
+      }
+      return;
     }
 
-    if (n >= 186 && n <= 211) {
-      card.classList.add("sf-prize");
-      cardNum.textContent = "ПРИЗОВОЙ СЕКТОР №" + n;
-      playPrizeFanfare();
-    } else {
-      cardNum.textContent = "ФАНТ №" + n;
-      playCommBeep();
+    const content = TASKS[currentTaskIndex];
+    const isGift = content.toUpperCase().includes("ПОЛУЧИ ПОДАРОК");
+    taskBadge.textContent = isGift ? "🎁 ПОДАРОК!" : `${cleanNum}`;
+    taskBadge.classList.remove("locked");
+    taskBadge.classList.toggle("gift", isGift);
+    taskCard.classList.toggle("gift", isGift);
+    paywallBox.style.display = "none";
+    taskText.style.display = "block";
+    taskText.textContent = content;
+
+    // Считаем, сколько бесплатных заданий уже израсходовано
+    if (!isUnlocked && cleanNum <= FREE_LIMIT && !usedFreeTasks.has(cleanNum)) {
+      usedFreeTasks.add(cleanNum);
+      saveUsedFreeTasks();
+      updateAccessUI();
     }
 
-    currentSpeakText = tasks[n];
-    cardText.textContent = currentSpeakText;
-    btnSpeak.classList.remove("sf-hidden");
+    // На 40-м (последнем бесплатном) задании предлагаем ключ
+    offerBox.style.display = (!isUnlocked && cleanNum === FREE_LIMIT) ? "flex" : "none";
 
-    setTimeout(() => {
-      speakTask(currentSpeakText);
-    }, 220);
+    if (autoVoiceEnabled) {
+      speakText(`Задание номер ${cleanNum}. ${content}`);
+    }
   }
 
-  function handleRequestTask(rawVal) {
-    const n = parseInt(rawVal, 10);
+  // Случайное задание из доступного пула
+  function pickRandomTask() {
+    const maxPool = isUnlocked ? TASKS.length : FREE_LIMIT;
+    if (usedIndices.size >= maxPool) {
+      usedIndices.clear();
+    }
 
-    // Если номер корректный и существующий, проверяем лимит (на 30-м задании срабатывает paywall)
-    if (!isNaN(n) && n >= 1 && n <= 211 && tasks[n]) {
-      if (!isUnlocked && usedCount >= FREE_LIMIT) {
-        showPaywall(n);
-        return;
+    let randNum;
+    do {
+      randNum = Math.floor(Math.random() * maxPool) + 1;
+    } while (usedIndices.has(randNum) && usedIndices.size < maxPool);
+
+    usedIndices.add(randNum);
+    showTaskByNumber(randNum);
+  }
+
+  // ==========================================
+  // ЛОГИКА КРУГЛОЙ НЕОНОВОЙ КНОПКИ (НАЖАТИЕ VS ЗАЖАТИЕ)
+  // ==========================================
+  let holdTimer = null;
+  let progressAnim = null;
+  let isHoldTriggered = false;
+  let isInputMode = false;
+  const HOLD_DURATION = 580; // мс для перехода в режим ввода числа
+  const CIRCUMFERENCE = 616; // 2 * π * 98 (радиус кольца)
+
+  function enterInputMode() {
+    isInputMode = true;
+    neonOrb.classList.add("input-mode");
+    neonOrb.classList.remove("holding");
+    resetProgressRing();
+    orbNumberInput.value = "";
+    setTimeout(() => orbNumberInput.focus(), 40);
+  }
+
+  function exitInputMode() {
+    isInputMode = false;
+    neonOrb.classList.remove("input-mode");
+    orbNumberInput.blur();
+  }
+
+  function resetProgressRing() {
+    cancelAnimationFrame(progressAnim);
+    holdProgress.style.strokeDashoffset = CIRCUMFERENCE;
+  }
+
+  function startHold(e) {
+    if (isInputMode) return;
+    if (e.target.closest(".orb-input-box")) return;
+
+    isHoldTriggered = false;
+    neonOrb.classList.add("holding");
+    const startTime = performance.now();
+
+    function animateRing(now) {
+      const elapsed = now - startTime;
+      const ratio = Math.min(elapsed / HOLD_DURATION, 1);
+      holdProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+      if (ratio < 1 && !isHoldTriggered) {
+        progressAnim = requestAnimationFrame(animateRing);
       }
     }
+    progressAnim = requestAnimationFrame(animateRing);
 
-    renderTask(n, true);
+    holdTimer = setTimeout(() => {
+      isHoldTriggered = true;
+      if (navigator.vibrate) navigator.vibrate(40);
+      enterInputMode();
+    }, HOLD_DURATION);
   }
 
-  function checkAndActivateKey() {
-    const entered = keyInput.value.trim();
-    if (entered === ACCESS_KEY) {
+  function endHold(e) {
+    if (isInputMode) return;
+    clearTimeout(holdTimer);
+    resetProgressRing();
+    neonOrb.classList.remove("holding");
+
+    if (!isHoldTriggered) {
+      // Короткое нажатие -> случайное задание
+      if (navigator.vibrate) navigator.vibrate(20);
+      pickRandomTask();
+    }
+  }
+
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    resetProgressRing();
+    neonOrb.classList.remove("holding");
+  }
+
+  neonOrb.addEventListener("pointerdown", startHold);
+  neonOrb.addEventListener("pointerup", endHold);
+  neonOrb.addEventListener("pointerleave", cancelHold);
+  neonOrb.addEventListener("pointercancel", cancelHold);
+  neonOrb.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && !isInputMode) {
+      e.preventDefault();
+      pickRandomTask();
+    }
+  });
+
+  // Подтверждение введённого числа внутри круглой кнопки
+  function submitOrbNumber() {
+    const val = parseInt(orbNumberInput.value, 10);
+    exitInputMode();
+    if (!isNaN(val) && val >= 1 && val <= TASKS.length) {
+      showTaskByNumber(val);
+    } else if (!isNaN(val) && val > TASKS.length) {
+      showTaskByNumber(TASKS.length);
+    }
+  }
+
+  orbConfirmBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    submitOrbNumber();
+  });
+
+  orbCancelBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    exitInputMode();
+  });
+
+  orbNumberInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitOrbNumber();
+    } else if (e.key === "Escape") {
+      exitInputMode();
+    }
+  });
+
+  // ==========================================
+  // МОДАЛЬНЫЕ ОКНА И ПРОВЕРКА КЛЮЧА
+  // ==========================================
+  document.getElementById("openRulesBtn").addEventListener("click", () => {
+    rulesModal.classList.add("active");
+  });
+  document.getElementById("closeRulesBtn").addEventListener("click", () => {
+    rulesModal.classList.remove("active");
+  });
+
+  function openKeyModal() {
+    keyMsg.textContent = "";
+    accessKeyInput.value = isUnlocked ? VALID_KEY : "";
+    keyModal.classList.add("active");
+  }
+
+  document.getElementById("openKeyBtn").addEventListener("click", openKeyModal);
+  document.getElementById("paywallKeyBtn").addEventListener("click", openKeyModal);
+  document.getElementById("offerKeyBtn").addEventListener("click", openKeyModal);
+
+  document.getElementById("closeKeyBtn").addEventListener("click", () => {
+    keyModal.classList.remove("active");
+  });
+
+  document.getElementById("activateKeySubmit").addEventListener("click", () => {
+    const entered = accessKeyInput.value.trim();
+    if (entered === VALID_KEY) {
       isUnlocked = true;
-      localStorage.setItem(STORAGE_UNLOCK_KEY, "true");
-      updateCounterUI();
-      playPrizeFanfare();
-      keyError.textContent = "";
-
-      if (pendingTaskNum && tasks[pendingTaskNum]) {
-        const numToOpen = pendingTaskNum;
-        pendingTaskNum = null;
-        renderTask(numToOpen, false);
-      } else {
-        card.classList.remove("sf-paywall");
-        paywallBox.classList.add("sf-hidden");
-        cardText.classList.remove("sf-hidden");
-        cardNum.textContent = "ДОСТУП ОТКРЫТ";
-        cardText.textContent = "Ключ принят! Все 211 заданий открыты — жми «Случайное число»!";
+      localStorage.setItem("fk_unlocked", "true");
+      keyMsg.style.color = "#00f3ff";
+      keyMsg.textContent = "✅ Ключ принят! Теперь открыты все 379 заданий.";
+      updateAccessUI();
+      if (currentTaskIndex !== null) {
+        showTaskByNumber(currentTaskIndex + 1);
       }
+      setTimeout(() => keyModal.classList.remove("active"), 1100);
     } else {
-      playErrorBeep();
-      keyError.textContent = "Неверный ключ. Проверьте символы и попробуйте ещё раз.";
-    }
-  }
-
-  btnShow.addEventListener("click", () => handleRequestTask(input.value));
-
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleRequestTask(input.value);
+      keyMsg.style.color = "#ff4d94";
+      keyMsg.textContent = "❌ Неверный ключ. Проверьте символы или получите ключ по ссылке.";
     }
   });
 
-  btnRandom.addEventListener("click", () => {
-    const keys = Object.keys(tasks);
-    const randomKey = keys[Math.floor(Math.random() * keys.length)];
-    input.value = randomKey;
-    handleRequestTask(randomKey);
+  // Закрытие модалок по клику на фон
+  [rulesModal, keyModal].forEach(modal => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("active");
+    });
   });
 
-  btnSpeak.addEventListener("click", () => {
-    if (currentSpeakText) {
-      playCommBeep();
-      setTimeout(() => speakTask(currentSpeakText), 180);
-    }
-  });
-
-  btnActivate.addEventListener("click", checkAndActivateKey);
-
-  keyInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      checkAndActivateKey();
-    }
-  });
-
-  updateCounterUI();
-})();
+  // Инициализация
+  updateVoiceButton();
+  updateAccessUI();
 </script>
 </body>
 </html>
