@@ -1072,9 +1072,9 @@
       Нажми на большую кнопку — и получишь весёлое задание! Хочешь выбрать номер сам? Зажми кнопку.
     </div>
 
-    <!-- Offer on the 40th (last free) task -->
+    <!-- Offer on the last free task (when the free limit is used up) -->
     <div class="offer-box" id="offerBox">
-      <div class="offer-title">🎁 Это 40-е — последнее бесплатное задание!</div>
+      <div class="offer-title">🎁 Это последнее бесплатное задание!</div>
       <div class="offer-desc">
         Хочешь играть дальше? Купи ключ доступа — и откроются все 379 заданий.
       </div>
@@ -1084,10 +1084,10 @@
       </div>
     </div>
 
-    <!-- Paywall inside card when > 40 without key -->
+    <!-- Paywall inside card: paid task or all free tasks used without key -->
     <div class="paywall-box" id="paywallBox">
-      <div class="paywall-title">🔒 Задание №<span id="lockedNumDisplay">41</span> закрыто</div>
-      <div class="paywall-desc">
+      <div class="paywall-title"><span id="paywallTitleText">🔒 Задание №41 закрыто</span></div>
+      <div class="paywall-desc" id="paywallDesc">
         Задания с 1 по 40 — бесплатно. С ключом доступа откроются все 379 заданий!
       </div>
       <div class="paywall-btns">
@@ -1127,7 +1127,7 @@
       <li><strong>1. Нажми:</strong> нажми на большую круглую кнопку — выпадет случайное задание, а игра прочитает его вслух.</li>
       <li><strong>2. Выбери номер:</strong> зажми кнопку — появится окошко, куда можно вписать номер задания.</li>
       <li><strong>3. Бесплатно:</strong> задания с 1 по 40. Под карточкой видно, сколько бесплатных заданий уже израсходовано.</li>
-      <li><strong>4. Ключ:</strong> на 40-м задании игра предложит купить ключ или ввести его. После ввода откроются все 379 заданий.</li>
+      <li><strong>4. Ключ:</strong> когда все 40 бесплатных заданий израсходованы, игра покажет окно покупки и не продолжит, пока не введёшь ключ. После ввода откроются все 379 заданий.</li>
       <li><strong>5. Музыка:</strong> нажми на кнопку «Музыка» — включить или выключить. Зажми — сделаешь тише, а если держать дольше — громче.</li>
     </ul>
   </div>
@@ -1703,10 +1703,36 @@
     usedFreeTasks = new Set();
   }
 
+  // Счётчик показов бесплатных заданий: каждое выданное бесплатное задание
+  // считается одним из 40 — даже если номер повторился.
+  let freePlays = 0;
+  try {
+    const savedPlays = parseInt(storage.getItem("fk_free_plays") || "", 10);
+    freePlays = Number.isFinite(savedPlays) ? savedPlays : 0;
+  } catch (e) {
+    freePlays = 0;
+  }
+  // Совместимость со старой версией, где хранился набор увиденных номеров
+  freePlays = Math.max(freePlays, usedFreeTasks.size);
+  freePlays = Math.max(0, Math.min(FREE_LIMIT, freePlays));
+
+  function saveFreePlays() {
+    try {
+      storage.setItem("fk_free_plays", String(freePlays));
+    } catch (e) { /* приватный режим — просто не сохраняем */ }
+  }
+  saveFreePlays();
+
   function saveUsedFreeTasks() {
     try {
       storage.setItem("fk_used_free", JSON.stringify(Array.from(usedFreeTasks)));
     } catch (e) { /* приватный режим — просто не сохраняем */ }
+  }
+
+  // Все 40 бесплатных заданий уже израсходованы, а ключ ещё не введён.
+  // В этом состоянии игра не выдаёт новые задания и держит окно покупки.
+  function isFreeLimitReached() {
+    return !isUnlocked && freePlays >= FREE_LIMIT;
   }
 
   // DOM Элементы
@@ -1723,7 +1749,8 @@
   const taskCard = document.querySelector(".task-card");
   const paywallBox = document.getElementById("paywallBox");
   const offerBox = document.getElementById("offerBox");
-  const lockedNumDisplay = document.getElementById("lockedNumDisplay");
+  const paywallTitleText = document.getElementById("paywallTitleText");
+  const paywallDesc = document.getElementById("paywallDesc");
   const deckCounter = document.getElementById("deckCounter");
   const freeCounter = document.getElementById("freeCounter");
   const accessStatus = document.getElementById("accessStatus");
@@ -1761,7 +1788,9 @@
       accessStatus.textContent = `Бесплатно: ${FREE_LIMIT} заданий`;
       accessStatus.classList.remove("pro");
       deckCounter.textContent = `Бесплатно: 1–${FREE_LIMIT} из ${TASKS.length}`;
-      freeCounter.textContent = `🎟 Израсходовано бесплатных: ${usedFreeTasks.size} из ${FREE_LIMIT}`;
+      freeCounter.textContent = isFreeLimitReached()
+        ? `🔒 Израсходовано бесплатных: ${FREE_LIMIT} из ${FREE_LIMIT}`
+        : `🎟 Израсходовано бесплатных: ${freePlays} из ${FREE_LIMIT}`;
       orbNumberInput.max = TASKS.length;
     }
   }
@@ -2109,6 +2138,35 @@
   // ==========================================
   // ПОКАЗ ЗАДАНИЯ ПО НОМЕРУ (1..379)
   // ==========================================
+  // Окно покупки/блокировки задания. freeLimitHit = все бесплатные задания
+  // уже израсходованы, поэтому окно покупки остаётся, пока не введут ключ.
+  function showPaywall(lockedNumber, freeLimitHit) {
+    const cleanNum = Math.max(1, Math.min(TASKS.length, parseInt(lockedNumber, 10) || (FREE_LIMIT + 1)));
+    currentTaskIndex = cleanNum - 1;
+
+    orbNumber.textContent = cleanNum;
+    orbLabel.textContent = "Фант";
+
+    taskBadge.textContent = `🔒 ${cleanNum}`;
+    taskBadge.classList.add("locked");
+    taskBadge.classList.remove("gift");
+    taskCard.classList.remove("gift");
+    taskText.style.display = "none";
+    offerBox.style.display = "none";
+    paywallBox.style.display = "flex";
+
+    paywallTitleText.textContent = freeLimitHit
+      ? "🔒 Бесплатные задания закончились"
+      : `🔒 Задание №${cleanNum} закрыто`;
+    paywallDesc.textContent = freeLimitHit
+      ? `Все ${FREE_LIMIT} бесплатных заданий израсходованы. Купите ключ доступа, чтобы продолжить и открыть все ${TASKS.length} заданий.`
+      : `Задания с 1 по ${FREE_LIMIT} — бесплатно. С ключом доступа откроются все ${TASKS.length} заданий!`;
+
+    if (autoVoiceEnabled) {
+      speakText(`Это задание закрыто. Введи ключ доступа, чтобы открыть все задания.`);
+    }
+  }
+
   function showTaskByNumber(num) {
     // При включённой автоозвучке speakText сам аккуратно остановит предыдущую
     // фразу и запустит новую. Иначе просто гасим возможную ручную озвучку.
@@ -2117,21 +2175,19 @@
     const cleanNum = Math.max(1, Math.min(TASKS.length, parseInt(num, 10) || 1));
     currentTaskIndex = cleanNum - 1;
 
+    // Жёсткая блокировка: после 40 бесплатных заданий игра не продолжается,
+    // пока не введут ключ. Окно покупки остаётся на экране.
+    if (isFreeLimitReached()) {
+      const showNumber = cleanNum > FREE_LIMIT ? cleanNum : FREE_LIMIT + 1;
+      showPaywall(showNumber, cleanNum <= FREE_LIMIT);
+      return;
+    }
+
     orbNumber.textContent = cleanNum;
     orbLabel.textContent = "Фант";
 
     if (!isUnlocked && cleanNum > FREE_LIMIT) {
-      taskBadge.textContent = `🔒 ${cleanNum}`;
-      taskBadge.classList.add("locked");
-      taskBadge.classList.remove("gift");
-      taskCard.classList.remove("gift");
-      taskText.style.display = "none";
-      paywallBox.style.display = "flex";
-      offerBox.style.display = "none";
-      lockedNumDisplay.textContent = cleanNum;
-      if (autoVoiceEnabled) {
-        speakText(`Это задание закрыто. Введи ключ доступа, чтобы открыть все задания.`);
-      }
+      showPaywall(cleanNum, false);
       return;
     }
 
@@ -2145,15 +2201,19 @@
     taskText.style.display = "block";
     taskText.textContent = content;
 
-    // Считаем, сколько бесплатных заданий уже израсходовано
-    if (!isUnlocked && cleanNum <= FREE_LIMIT && !usedFreeTasks.has(cleanNum)) {
-      usedFreeTasks.add(cleanNum);
-      saveUsedFreeTasks();
+    // Считаем каждый показ бесплатного задания (включая повторный номер)
+    if (!isUnlocked && cleanNum <= FREE_LIMIT) {
+      freePlays = Math.min(FREE_LIMIT, freePlays + 1);
+      saveFreePlays();
+      if (!usedFreeTasks.has(cleanNum)) {
+        usedFreeTasks.add(cleanNum);
+        saveUsedFreeTasks();
+      }
       updateAccessUI();
     }
 
-    // На 40-м (последнем бесплатном) задании предлагаем ключ
-    offerBox.style.display = (!isUnlocked && cleanNum === FREE_LIMIT) ? "flex" : "none";
+    // На последнем бесплатном задании (когда лимит исчерпан) предлагаем ключ
+    offerBox.style.display = (!isUnlocked && isFreeLimitReached()) ? "flex" : "none";
 
     // На маленьких экранах прокручиваем карточку так, чтобы оффер был виден целиком
     if (offerBox.style.display === "flex") {
