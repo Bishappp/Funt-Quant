@@ -1774,16 +1774,35 @@
     return !!(window.AndroidTTS && typeof window.AndroidTTS.speak === "function");
   }
 
+  let speakSession = 0;
+  let pendingSpeakTimer = null;
+  let currentUtterance = null;
+  let webSpeechStarted = false;
+
+  function clearPendingSpeech() {
+    if (pendingSpeakTimer) {
+      clearTimeout(pendingSpeakTimer);
+      pendingSpeakTimer = null;
+    }
+  }
+
+  function finishSpeechUI() {
+    unduckMusic();
+    speakBtn.classList.remove("speaking");
+    updateVoiceButton();
+  }
+
   function stopSpeech() {
+    speakSession++;
+    clearPendingSpeech();
+    currentUtterance = null;
     if (hasAndroidTTS()) {
       try { window.AndroidTTS.stop(); } catch (e) {}
     }
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+      try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    unduckMusic();
-    speakBtn.classList.remove("speaking");
-    updateVoiceButton();
+    finishSpeechUI();
   }
 
   // Приглушаем музыку, пока игра говорит
@@ -1803,9 +1822,7 @@
 
   // Android-приложение сообщает, когда фраза произнесена
   window.__androidTtsDone = function () {
-    unduckMusic();
-    speakBtn.classList.remove("speaking");
-    updateVoiceButton();
+    finishSpeechUI();
   };
 
   let cachedVoices = [];
@@ -1819,39 +1836,55 @@
     }
   }
 
-  // Чем выше оценка — тем приятнее и «человечнее» голос
+  function isRussianVoice(v) {
+    return ((v.lang || "").toLowerCase().startsWith("ru"));
+  }
+
+  // Чем выше оценка — тем естественнее голос и правильнее ударения
   function scoreRussianVoice(v) {
     const name = (v.name || "").toLowerCase();
+    const uri = (v.voiceURI || "").toLowerCase();
     const lang = (v.lang || "").toLowerCase();
     if (!lang.startsWith("ru")) return -1;
 
     let score = 10;
-    if (/google/.test(name)) score += 200; // сначала гугловский голос
-    if (/natural|neural|premium|enhanced/.test(name)) score += 100; // нейроголоса
-    if (/yandex|alena|alyona|milena|irina|svetlana|dariya|katya|tatyana|vera/.test(name)) score += 50;
-    if (/online/.test(name)) score += 30;
-    if (v.localService === false) score += 15;
-    if (/compact|espeak/.test(name)) score -= 40; // роботизированные голоса — в конец
+    // Google TTS — в приоритете: лучше читает слова и ставит ударения
+    if (/google/.test(name) || /google/.test(uri)) score += 500;
+    if (/natural|neural|premium|enhanced/.test(name)) score += 120; // нейроголоса
+    if (/yandex|alena|alyona|milena|irina|svetlana|dariya|katya|tatyana|vera/.test(name)) score += 60;
+    if (/online/.test(name) || /online/.test(uri)) score += 30;
+    if (v.localService === false) score += 20;
+    if (/compact|espeak/.test(name)) score -= 80; // роботизированные голоса — в конец
     return score;
   }
 
-  function pickBestRussianVoice() {
-    let voices = cachedVoices;
-    if (!voices.length && "speechSynthesis" in window) {
-      voices = window.speechSynthesis.getVoices() || [];
+  function pickBestRussianVoice(preferLocal) {
+    let voices = [];
+    if ("speechSynthesis" in window) {
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
     }
-    const ru = voices.filter(v => (v.lang || "").toLowerCase().startsWith("ru"));
+    if (voices.length) cachedVoices = voices;
+    else voices = cachedVoices;
+
+    let ru = voices.filter(isRussianVoice);
+    if (preferLocal) {
+      const local = ru.filter(v => v.localService !== false);
+      if (local.length) ru = local;
+    }
     if (!ru.length) return null;
     return ru.slice().sort((a, b) => scoreRussianVoice(b) - scoreRussianVoice(a))[0];
   }
 
   function speakText(text) {
     if (!text) return;
-    stopSpeech();
+
+    const session = ++speakSession;
+    clearPendingSpeech();
     duckMusicForSpeech();
 
     // Android-приложение: нативный голос Google / системы
     if (hasAndroidTTS()) {
+      try { window.AndroidTTS.stop(); } catch (e) {}
       speakBtn.classList.add("speaking");
       speakIcon.textContent = "⏹";
       speakLabel.textContent = "Стоп";
@@ -1867,35 +1900,93 @@
 
     if (!("speechSynthesis" in window)) { unduckMusic(); return; }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "ru-RU";
-    utterance.rate = 0.95;   // спокойный, естественный темп
-    utterance.pitch = 1;     // без искусственных искажений
-    utterance.volume = 1;
+    const synth = window.speechSynthesis;
+    const wasActive = !!(synth.speaking || synth.pending || currentUtterance);
 
-    const voice = pickBestRussianVoice();
-    if (voice) {
-      utterance.voice = voice;
-      if (voice.lang) utterance.lang = voice.lang;
+    currentUtterance = null;
+    // Отменяем только если что-то реально звучит. Лишний cancel() перед
+    // speak() — главная причина, по которой речь «пропадала» на телефонах.
+    if (wasActive) {
+      try { synth.cancel(); } catch (e) {}
+    }
+    try { synth.resume(); } catch (e) {}
+
+    function start(attempt, preferLocal) {
+      if (session !== speakSession) return;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ru-RU";
+      utterance.rate = 0.95;   // спокойный, естественный темп
+      utterance.pitch = 1;     // без искусственных искажений
+      utterance.volume = 1;
+
+      // Сначала Google-голос, при сбое — локальный русский голос
+      const voice = pickBestRussianVoice(!!preferLocal);
+      if (voice) {
+        utterance.voice = voice;
+        if (voice.lang) utterance.lang = voice.lang;
+      }
+
+      currentUtterance = utterance;
+
+      utterance.onstart = function () {
+        if (session !== speakSession) return;
+        webSpeechStarted = true;
+        speakBtn.classList.add("speaking");
+        speakIcon.textContent = "⏹";
+        speakLabel.textContent = "Стоп";
+        speakBtn.title = "Нажми, чтобы остановить озвучку";
+      };
+
+      utterance.onend = function () {
+        if (session !== speakSession) return;
+        if (currentUtterance === utterance) currentUtterance = null;
+        finishSpeechUI();
+      };
+
+      utterance.onerror = function (event) {
+        if (session !== speakSession) return;
+        if (currentUtterance === utterance) currentUtterance = null;
+        const error = (event && event.error) || "";
+        // Прерванную/отменённую речь не повторяем — это переключение задания
+        if (attempt < 1 && error !== "interrupted" && error !== "canceled" && error !== "not-allowed") {
+          pendingSpeakTimer = setTimeout(function () { start(attempt + 1, true); }, 260);
+          return;
+        }
+        finishSpeechUI();
+      };
+
+      try {
+        synth.speak(utterance);
+        webSpeechStarted = true;
+      } catch (e) {
+        finishSpeechUI();
+        return;
+      }
+
+      if (synth.paused) { try { synth.resume(); } catch (e) {} }
     }
 
-    utterance.onstart = () => {
-      speakBtn.classList.add("speaking");
-      speakIcon.textContent = "⏹";
-      speakLabel.textContent = "Стоп";
-      speakBtn.title = "Нажми, чтобы остановить озвучку";
-    };
-
-    utterance.onend = () => stopSpeech();
-    utterance.onerror = () => stopSpeech();
-
-    window.speechSynthesis.speak(utterance);
-    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    // На мобильных Chrome/Safari нельзя вызывать speak() сразу после cancel():
+    // речь может «потеряться». Поэтому после остановки предыдущей фразы
+    // даём движку короткую паузу.
+    if (wasActive || webSpeechStarted) {
+      pendingSpeakTimer = setTimeout(function () { start(0, false); }, wasActive ? 140 : 60);
+    } else {
+      start(0, false);
+    }
   }
 
   if ("speechSynthesis" in window) {
     refreshVoices();
-    window.speechSynthesis.onvoiceschanged = refreshVoices;
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+    // Chrome на Android иногда отдаёт список голосов не сразу
+    setTimeout(refreshVoices, 300);
+    setTimeout(refreshVoices, 1200);
   }
 
   speakBtn.addEventListener("click", () => {
@@ -2008,11 +2099,20 @@
     }
   });
 
+  // Если игру перезагрузили или закрыли, родительская страница должна вернуться
+  // в обычный режим, иначе iframe останется растянутым на весь экран.
+  window.addEventListener("pagehide", function () {
+    if (pseudoFullscreen) postFullscreenState(false);
+  });
+  postFullscreenState(false);
+
   // ==========================================
   // ПОКАЗ ЗАДАНИЯ ПО НОМЕРУ (1..379)
   // ==========================================
   function showTaskByNumber(num) {
-    stopSpeech();
+    // При включённой автоозвучке speakText сам аккуратно остановит предыдущую
+    // фразу и запустит новую. Иначе просто гасим возможную ручную озвучку.
+    if (!autoVoiceEnabled) stopSpeech();
     taskCard.scrollTop = 0;
     const cleanNum = Math.max(1, Math.min(TASKS.length, parseInt(num, 10) || 1));
     currentTaskIndex = cleanNum - 1;
