@@ -41,6 +41,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overflow-x: hidden;
   }
 
   body {
@@ -158,6 +159,45 @@
   .icon-btn.key-active {
     border-color: var(--neon-gold);
     color: var(--neon-gold);
+  }
+
+  /* Кнопка полноэкранного режима */
+  .fs-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    pointer-events: none;
+  }
+
+  .fs-btn .fs-icon-collapse { display: none; }
+  body.app-fullscreen .fs-btn .fs-icon-expand { display: none; }
+  body.app-fullscreen .fs-btn .fs-icon-collapse { display: block; }
+
+  body.app-fullscreen .fs-btn {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.12);
+  }
+
+  /* Полноэкранный режим: игра занимает весь экран телефона */
+  body.app-fullscreen {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body.app-fullscreen .phone-frame {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: max(22px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
   /* Central Neon Circle Button */
@@ -974,6 +1014,20 @@
       <button class="icon-btn" id="openRulesBtn" title="Правила игры" aria-label="Правила">📖</button>
       <button class="icon-btn" id="openKeyBtn" title="Ввести ключ доступа" aria-label="Ключ">🔑</button>
       <button class="icon-btn music-btn" id="musicBtn" type="button" aria-label="Музыка" title="Музыка: нажми — вкл/выкл, зажми — громкость">🎵</button>
+      <button class="icon-btn fs-btn" id="fullscreenBtn" type="button" aria-label="Полный экран" title="Полный экран">
+        <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg class="fs-icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+          <path d="M16 3v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M8 21v-3a2 2 0 0 0-2-2H3"></path>
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -1865,6 +1919,93 @@
       ? `Это задание закрыто. Введи ключ доступа, чтобы открыть все задания.`
       : taskText.textContent.trim();
     speakText(textToRead);
+  });
+
+  // ==========================================
+  // ПОЛНОЭКРАННЫЙ РЕЖИМ
+  // ==========================================
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  let pseudoFullscreen = false;
+
+  function isNativeFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  }
+
+  function isFullscreenActive() {
+    return pseudoFullscreen || isNativeFullscreen();
+  }
+
+  function updateFullscreenButton() {
+    const on = isFullscreenActive();
+    document.body.classList.toggle("app-fullscreen", on);
+    fullscreenBtn.title = on ? "Выйти из полноэкранного режима" : "Полный экран";
+    fullscreenBtn.setAttribute("aria-label", on ? "Выйти из полноэкранного режима" : "Полный экран");
+  }
+
+  // Сообщаем родительской странице (Tilda), что iframe нужно развернуть на весь экран.
+  // Это нужно для iPhone, где браузер не умеет разворачивать отдельный элемент.
+  function postFullscreenState(on) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "fanty:fullscreen", on: !!on }, "*");
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function setFullscreenState(on) {
+    pseudoFullscreen = !!on;
+    updateFullscreenButton();
+    postFullscreenState(on);
+  }
+
+  function requestNativeFullscreen() {
+    const el = document.documentElement;
+    const request = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!request) return;
+    try {
+      const result = request.call(el);
+      if (result && typeof result.catch === "function") result.catch(function () {});
+    } catch (e) { /* остаётся CSS-режим */ }
+  }
+
+  function exitNativeFullscreen() {
+    if (!isNativeFullscreen()) return;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (!exit) return;
+    try {
+      const result = exit.call(document);
+      if (result && typeof result.catch === "function") result.catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreenActive()) {
+      setFullscreenState(false);
+      exitNativeFullscreen();
+    } else {
+      setFullscreenState(true);
+      requestNativeFullscreen();
+    }
+  }
+
+  fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+  // Если системный полноэкранный режим закрыли (Esc, свайп), возвращаем кнопку в исходное состояние
+  ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(function (eventName) {
+    document.addEventListener(eventName, function () {
+      if (!isNativeFullscreen() && pseudoFullscreen) {
+        setFullscreenState(false);
+      } else {
+        updateFullscreenButton();
+      }
+    });
+  });
+
+  // Esc для CSS-режима (когда нативный fullscreen недоступен, например на iPhone)
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pseudoFullscreen && !isNativeFullscreen()) {
+      setFullscreenState(false);
+    }
   });
 
   // ==========================================
